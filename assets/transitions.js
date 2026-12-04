@@ -11,6 +11,9 @@
     css.textContent = '@view-transition { navigation: auto; }' +
         '@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }' +
         '.top-nav { view-transition-name: top-nav; } .community-nav { view-transition-name: community-nav; }' +
+        // Fondu court et le menu Communauté qui reste en place (pas de glissement ni de zoom)
+        '::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }' +
+        '::view-transition-group(community-nav) { animation: none; } ::view-transition-old(community-nav) { display: none; } ::view-transition-new(community-nav) { animation: none; }' +
         '::view-transition-group(fig-photo) { animation-duration: 0.35s; animation-timing-function: cubic-bezier(.2,.7,.2,1); }';
     document.head.appendChild(css);
 
@@ -62,7 +65,7 @@
     if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
         var rules = document.createElement('script');
         rules.type = 'speculationrules';
-        rules.textContent = JSON.stringify({ prefetch: [{ where: { href_matches: '/figurine/*' }, eagerness: 'moderate' }] });
+        rules.textContent = JSON.stringify({ prefetch: [{ where: { href_matches: '/figurine/*' }, eagerness: 'moderate' }, { where: { selector_matches: '.community-nav a' }, eagerness: 'eager' }] });
         document.head.appendChild(rules);
     }
 })();

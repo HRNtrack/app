@@ -4,7 +4,7 @@
 //  - images et polices : CACHE D'ABORD puis mise à jour en arrière-plan ;
 //  - Firebase, Google, statistiques : jamais interceptés (Firestore a son propre cache hors ligne).
 // Changer VERSION quand la liste PRECACHE change : les anciens caches sont alors supprimés.
-const VERSION = 'v13';
+const VERSION = 'v14';
 const CODE = 'hrn-code-' + VERSION;
 const MEDIA = 'hrn-media-' + VERSION;
 const MEDIA_MAX = 600;   // nombre maximum d'images gardées

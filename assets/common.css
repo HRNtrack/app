@@ -448,6 +448,9 @@ dialog.gsearch { background: rgba(26, 26, 26, 0.6); backdrop-filter: blur(3px); 
 [data-dismiss-id][hidden] { display: none !important; }
 
 /* --- COMMUNAUTÉ : onglets Le fil · Échanges · Marché (communaute.html, echanges.html, marche.html) --- */
+/* Place de la barre de défilement toujours réservée : la page ne « saute » pas d'une page courte à une page longue */
+html { scrollbar-gutter: stable; }
+
 /* Menu Communauté (communaute / echanges / marche) */
 .community-nav { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--color-border); background: var(--card-bg); margin: 0 0 30px; }
 .community-nav a { display: flex; align-items: center; gap: 12px; padding: 14px 18px; color: var(--text-main); text-decoration: none; transition: background 0.2s, color 0.2s; min-width: 0; }
