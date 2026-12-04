@@ -361,6 +361,7 @@
         import { withCommon, syncLangToggle } from './assets/i18n.js';
         import { rankFor, isSpecialSerie } from './assets/collection-stats.js';
         import { PUBLIC_COLLECTION, toPublicProfile } from './assets/public-profile.js';
+        import { isSupporter, supporterBadge } from './assets/support.js';
         import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { baseData } from './data.js?v=2026-12-04-2';
 
@@ -472,6 +473,11 @@
             const name = profile.pseudo || t('defaultName');
             document.getElementById('pseudo').textContent = profile.pseudo ? fmt('titleOf', { name: profile.pseudo }) : name;
             document.title = `${profile.pseudo ? fmt('titleOf', { name: profile.pseudo }) : name} - HRNtrack`;
+            // Badge « ☕ Soutien » (membres choisis dans la page admin)
+            isSupporter(new URLSearchParams(location.search).get('uid')).then(ok => {
+                const h = document.getElementById('pseudo');
+                if (ok && h && !h.nextElementSibling?.classList.contains('supporter-badge')) h.insertAdjacentHTML('afterend', supporterBadge());
+            });
 
             const av = document.getElementById('avatar');
             if (profile.avatar && /^https:\/\//i.test(profile.avatar)) {

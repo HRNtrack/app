@@ -29,9 +29,11 @@
                 <option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option><option value="de">DE</option><option value="zh">中文</option>
             </select>`.replace('id="lang-select"', 'id="lang-select' + suffix + '"').replace('value="' + currentLang + '"', 'value="' + currentLang + '" selected');
 
+    // ☕ Un café : mène à la page Donateurs (objectif du mois, mur des donateurs, bouton Ko-fi).
+    // Toujours visible ; sur les écrans moyens seule la tasse reste (voir common.css .nav-coffee).
     const supportLink = `
-        <a href="https://ko-fi.com/hrntrack" target="_blank" rel="noopener" class="btn-auth-trigger" style="text-decoration:none;">
-            <span data-t="navSupport">Soutenir</span>
+        <a href="donateurs.html" class="btn-auth-trigger nav-coffee${active === 'donateurs' ? ' active' : ''}"${active === 'donateurs' ? ' aria-current="page"' : ''} style="text-decoration:none;">
+            <span class="nav-coffee-cup" aria-hidden="true">☕</span><span class="nav-coffee-txt" data-t="navSupport">Un café</span>
         </a>`;
 
     // Bouton clair / sombre (géré par assets/theme.js) : lune en mode clair, soleil en mode sombre

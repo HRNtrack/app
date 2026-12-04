@@ -229,9 +229,9 @@
                 <div id="progress-bar" class="progress-bar"></div>
                 <div id="progress-percent" class="progress-text">0%</div>
             </div>
-            <p style="font-size:12px; color:#9CA3AF;"><span data-t="lblGoalDesc">Merci de votre soutien !</span></p>
+            <p style="font-size:12px; color:#9CA3AF;"><span id="goal-desc" data-t="lblGoalDesc">Merci de votre soutien !</span></p>
 
-            <a href="https://ko-fi.com/U7U11QWR1G" target="_blank" rel="noopener" class="btn-kofi-custom">
+            <a href="https://ko-fi.com/hrntrack" target="_blank" rel="noopener" class="btn-kofi-custom">
                 <span data-t="btnKofi">Support me on Ko-fi</span>
             </a>
         </div>
@@ -278,6 +278,7 @@
         import { app } from './assets/firebase.js';
         import { db as sharedDb } from './assets/db.js';
         import { withCommon, syncLangToggle } from './assets/i18n.js';
+        import { monthGoal, supportText } from './assets/support.js';
         import { auth, setupAuthModal, updateAuthButtons, updateAuthLabel } from './assets/auth.js';
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, getDocs, query, orderBy, Timestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -327,9 +328,22 @@
                 html += `<div class="donor-card"><span class="donor-name">${esc(data.name)}</span><span class="donor-amount">${amount}€</span></div>`;
             });
             document.getElementById('donors-list').innerHTML = html || `<p style='color:gray'>${t.lblWall}...</p>`;
-            document.getElementById('total-raised').innerText = total.toFixed(2) + "€";
-            document.getElementById('goal-target-text').innerText = GOAL_AMOUNT + "€";
-            let percent = Math.min((total / GOAL_AMOUNT) * 100, 100);
+            // Objectif du mois (réglé dans la page admin) : dons du mois en cours ; sinon, total de tous les dons
+            const goal = await monthGoal();
+            let raised = total, target = GOAL_AMOUNT;
+            if (goal) {
+                raised = goal.raised; target = goal.target;
+                const st = supportText(currentLang);
+                const titleEl = document.querySelector('.goal-title'), descEl = document.getElementById('goal-desc');
+                titleEl.removeAttribute('data-t');
+                titleEl.textContent = st.goalOf.replace('{m}', new Intl.DateTimeFormat(window.HRN_LOCALES?.[currentLang] || 'fr-FR', { month: 'long' }).format(new Date()));
+                const why = raised >= target ? st.goalReached : (currentLang === 'fr' ? goal.fr : (goal.en || goal.fr));
+                if (why) { descEl.removeAttribute('data-t'); descEl.textContent = why; }
+            }
+            const num = (n) => (n % 1 ? n.toFixed(2) : String(n)) + "€";
+            document.getElementById('total-raised').innerText = num(raised);
+            document.getElementById('goal-target-text').innerText = num(target);
+            let percent = Math.min((raised / target) * 100, 100);
             document.getElementById('progress-bar').style.width = percent + "%";
             document.getElementById('progress-percent').innerText = Math.round(percent) + "%";
         }

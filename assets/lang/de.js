@@ -3,7 +3,7 @@
 export default {
     common: {
         navHome: "Startseite", navCollection: "Sammlung", navStats: "Statistiken", navTrade: "Tauschbörse", navMarket: "Markt",
-        searchOpen: "🔎 Figur suchen", navDonors: "Spenden", navContact: "Kontakt", navSupport: "Unterstützen", navReleases: "Neues auf der Seite", skipLink: "Zum Inhalt springen",
+        searchOpen: "🔎 Figur suchen", navDonors: "Spenden", navContact: "Kontakt", navSupport: "Ein Kaffee", navReleases: "Neues auf der Seite", skipLink: "Zum Inhalt springen",
         authLogin: "Anmelden", authAccount: "Mein Konto", authDesc: "Speichere deine Sammlung in der Cloud.",
         btnLogin: "Anmelden", btnRegister: "Konto erstellen (E-Mail)", btnCancel: "Abbrechen", btnGoogle: "Weiter mit Google", btnForgot: "Passwort vergessen?",
         footerDesc: "Das Tool, um deine Hirono-Figurensammlung zu verwalten, zu bewerten und zu vervollständigen.",
@@ -343,6 +343,13 @@ export default {
             unsupported: "Dein Browser unterstützt noch keine Benachrichtigungen.",
             enabled: "Benachrichtigungen aktiv: Wir informieren dich über die nächsten Releases.", disabled: "Benachrichtigungen auf diesem Gerät deaktiviert.",
             error: "Benachrichtigungen konnten gerade nicht aktiviert werden. Versuche es später erneut."
+        },
+        support: {
+            seriesDone: "🎉 Serie „{s}“ komplett!", countDone: "🎉 {n} Figuren in deiner Sammlung!",
+            body: "HRNtrack ist kostenlos, werbefrei und wird von einer einzigen Person betrieben. Wenn dir die Seite hilft, hilft ein Kaffee, sie online zu halten.",
+            cta: "☕ Spendier mir einen Kaffee", later: "Später", close: "Schließen",
+            goalOf: "Ziel für {m}", goalReached: "Ziel erreicht, danke! 💛",
+            badge: "☕ Unterstützer", badgeTitle: "Unterstützt HRNtrack auf Ko-fi"
         }
     }
 };

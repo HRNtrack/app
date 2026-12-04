@@ -528,6 +528,7 @@
         import { saveCollection, toggleStatus } from './assets/collection-save.js';
         import { buildIndex, search } from './assets/search.js';
         import { figureSlugs, figureHref } from './assets/figure-url.js';
+        import { supportMoment } from './assets/support.js';
         let ficheSlugs = null;           // ID → adresse de la fiche publique (calculé une fois, à la demande)
         const ficheHrefOf = (id) => {
             if (!ficheSlugs && baseData.length) ficheSlugs = figureSlugs(baseData);
@@ -713,6 +714,8 @@
                 } else { myCollection = [...baseData]; }
             } catch (error) { myCollection = [...baseData]; }
             refreshAll();
+            // Palier franchi (série complète, 50 figurines…) : petite carte « un café ? » (assets/support.js)
+            if (auth.currentUser && auth.currentUser.uid === targetUid) supportMoment(myCollection, targetUid).catch(() => {});
             // Venant de la recherche globale : on ouvre directement la fiche demandée
             const focusId = urlParams.get('focus');
             if (focusId) {
@@ -981,7 +984,9 @@
             if (!saveTimer) return;
             clearTimeout(saveTimer); saveTimer = null;
             if (!auth.currentUser) return;
-            saveCollection(db, auth.currentUser.uid, myCollection)
+            const uid = auth.currentUser.uid;
+            saveCollection(db, uid, myCollection)
+                .then(() => { supportMoment(myCollection, uid).catch(() => {}); })
                 .catch(err => { console.error("Erreur de sauvegarde :", err); hrnNotify(t('alertErr') + err.message); });
         }
         function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = 1; flushSave(); }, 600); }

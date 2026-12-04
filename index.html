@@ -513,6 +513,9 @@
             font-weight: 400;
         }
 
+        .home-goal { max-width: 460px; margin: -0.8rem auto 2rem; }
+        .home-goal:empty { display: none; }
+
         .btn-coffee {
             display: inline-flex;
             align-items: center;
@@ -900,6 +903,7 @@
             J'ai créé ce tracker pour la communauté Hirono. Le site est gratuit et sans publicités intrusives. 
             Si l'outil vous aide à gérer votre collection, vous pouvez m'offrir un café pour participer aux frais d'hébergement !
         </p>
+        <div id="home-goal" class="home-goal"></div>
         <a href="donateurs.html" class="btn-coffee">
             <span data-t="btnCoffee">☕ Offrir un café à l'auteur</span>
         </a>
@@ -946,6 +950,7 @@
     <script type="module">
         import { app, firebaseConfig } from './assets/firebase.js';
         import { withCommon, syncLangToggle } from './assets/i18n.js';
+        import { monthGoal, goalHtml } from './assets/support.js';
         import { auth, setupAuthModal, updateAuthButtons, updateAuthLabel } from './assets/auth.js';
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { baseData } from './data.js?v=2026-12-04-2';
@@ -1095,6 +1100,9 @@
             } catch (e) { /* hors ligne ou bloqué : on garde le texte par défaut */ }
         }
         loadUserCount();
+
+        // Objectif du mois (page admin → Options du site) dans « Soutenir le projet »
+        monthGoal().then(g => { const el = document.getElementById('home-goal'); if (el && g) el.innerHTML = goalHtml(g); });
 
         let currentLang = localStorage.getItem('HRN_LANG') || 'fr';
 

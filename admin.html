@@ -326,6 +326,14 @@
         .opt-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding-left: 30px; }
         .opt-fields label { display: grid; gap: 5px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-sub); }
         .opt-fields input { padding: 9px 11px; border: 1px solid var(--color-border); background: var(--bg-body); color: var(--text-main); font: 400 0.84rem var(--font-sans); text-transform: none; letter-spacing: 0; }
+        .opt-block { display: grid; gap: 10px; font-size: 0.84rem; line-height: 1.5; padding-top: 4px; border-top: 1px dashed var(--color-border); }
+        .opt-block .opt-fields { padding-left: 0; }
+        .opt-add { display: flex; align-items: flex-end; }
+        .opt-add .btn-calc { padding: 9px 18px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chips:empty::before { content: "Aucun soutien pour l'instant."; color: var(--text-sub); font-size: 0.8rem; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 11px; background: var(--color-gold-light); border: 1px solid var(--color-gold); font-size: 0.8rem; }
+        .chip button { background: none; border: 0; cursor: pointer; color: var(--text-sub); font-size: 0.8rem; padding: 2px 5px; }
         .opt-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .opt-foot .btn-calc { padding: 10px 22px; }
         #options-msg { font-size: 0.8rem; color: var(--color-green); font-weight: 600; }
@@ -425,6 +433,22 @@
                 <label>Texte en français<input type="text" name="bannerFr" maxlength="160" placeholder="Ex. Between Places est arrivée : 21 nouvelles figurines !"></label>
                 <label>Texte en anglais (autres langues)<input type="text" name="bannerEn" maxlength="160" placeholder="Ex. Between Places is here: 21 new figures!"></label>
                 <label>Lien (facultatif)<input type="text" name="bannerLink" maxlength="200" placeholder="nouveautes.html ou https://…"></label>
+            </div>
+            <label class="opt"><input type="checkbox" name="goalOn"><span><strong>Objectif du mois</strong> (jauge sur l'accueil, la page Donateurs et la carte « un café »). Le total = les dons du mois que tu ajoutes sur la page Donateurs.</span></label>
+            <div class="opt-fields">
+                <label>Objectif (€)<input type="number" name="goalTarget" min="1" max="10000" step="1" placeholder="20"></label>
+                <label>À quoi il sert (français)<input type="text" name="goalFr" maxlength="120" placeholder="Ex. Hébergement et nom de domaine"></label>
+                <label>À quoi il sert (anglais)<input type="text" name="goalEn" maxlength="120" placeholder="Ex. Hosting and domain name"></label>
+            </div>
+            <label class="opt"><input type="checkbox" name="kofiMoments"><span><strong>Carte « un café ? »</strong> sur la Collection quand un membre complète une série ou atteint 25, 50, 100… figurines (une fois par palier, au plus tous les 14 jours, jamais pour les soutiens).</span></label>
+            <div class="opt-block">
+                <div class="opt-title"><strong>Badge « ☕ Soutien »</strong> : affiché sur la collection publique et dans la bourse aux échanges des membres ajoutés ici.</div>
+                <div class="opt-fields">
+                    <label>Pseudo du membre<input type="text" id="supporter-input" list="member-list" autocomplete="off" placeholder="Commence à taper un pseudo…"></label>
+                    <div class="opt-add"><button type="button" class="btn-calc" id="supporter-add">Ajouter</button></div>
+                </div>
+                <datalist id="member-list"></datalist>
+                <div class="chips" id="supporter-chips"></div>
             </div>
             <div class="opt-foot"><button type="submit" class="btn-calc">Enregistrer les options</button><span id="options-msg" role="status" aria-live="polite"></span></div>
         </form>
@@ -770,13 +794,51 @@
         //   autoRefresh : à l'ouverture de cette page, tout est recalculé ET publié (cotes, historique…)
         //   showCounter : compteur de collectionneurs sur l'accueil (recopié dans site_stats)
         //   banner      : bandeau d'annonce sur tout le site (assets/site.js)
+        //   goal        : objectif du mois { on, target (€), fr, en } (assets/support.js : accueil, Donateurs, carte)
+        //   kofiMoments : carte « un café ? » aux paliers sur la Collection
+        //   supporters  : identifiants des membres qui ont le badge « ☕ Soutien »
         // ================================================================
-        const CONFIG_DEFAULT = { autoRefresh: true, showCounter: true, banner: { on: false, fr: '', en: '', link: '' } };
+        const CONFIG_DEFAULT = { autoRefresh: true, showCounter: true, banner: { on: false, fr: '', en: '', link: '' },
+            goal: { on: false, target: 20, fr: '', en: '' }, kofiMoments: true, supporters: [] };
+        // Membres connus (pseudo ↔ identifiant) pour choisir les soutiens : rempli à chaque analyse
+        let members = [];
+        let supporters = [];
+        function setMembers(users) {
+            members = users.map(u => ({ uid: u.id, pseudo: String((u.data.profile && u.data.profile.pseudo) || '').trim() }));
+            const seen = new Set();
+            document.getElementById('member-list').innerHTML = members.filter(m => m.pseudo && !seen.has(m.pseudo.toLowerCase()) && seen.add(m.pseudo.toLowerCase()))
+                .map(m => `<option value="${esc(m.pseudo)}"></option>`).join('');
+            renderSupporters();
+        }
+        function renderSupporters() {
+            const name = (uid) => (members.find(m => m.uid === uid) || {}).pseudo || uid.slice(0, 8) + '…';
+            document.getElementById('supporter-chips').innerHTML = supporters.map(uid =>
+                `<span class="chip">☕ ${esc(name(uid))}<button type="button" data-uid="${esc(uid)}" aria-label="Retirer ${esc(name(uid))}">✕</button></span>`).join('');
+        }
+        document.getElementById('supporter-chips').addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-uid]');
+            if (!b) return;
+            supporters = supporters.filter(u => u !== b.dataset.uid);
+            renderSupporters();
+            optMsg('Pense à enregistrer les options.', 'var(--text-sub)');
+        });
+        document.getElementById('supporter-add').addEventListener('click', () => {
+            const input = document.getElementById('supporter-input'), v = input.value.trim();
+            if (!v) return;
+            const found = members.filter(m => m.pseudo.toLowerCase() === v.toLowerCase() || m.uid === v);
+            if (!found.length) { optMsg('Aucun membre avec ce pseudo (les pseudos viennent des profils).', 'var(--color-red)'); return; }
+            if (found.length > 1) { optMsg(`${found.length} membres ont ce pseudo : colle plutôt l'identifiant (lien de sa collection publique, après uid=).`, 'var(--color-red)'); return; }
+            if (!supporters.includes(found[0].uid)) supporters.push(found[0].uid);
+            input.value = '';
+            renderSupporters();
+            optMsg('Ajouté. Pense à enregistrer les options.', 'var(--text-sub)');
+        });
+        function optMsg(txt, color) { const m = document.getElementById('options-msg'); m.style.color = color; m.textContent = txt; }
         let config = structuredClone(CONFIG_DEFAULT);
         async function loadConfig() {
             try {
                 const snap = await getDoc(doc(db, 'market_prices', 'site_config'));
-                if (snap.exists()) { const c = snap.data(); config = { ...CONFIG_DEFAULT, ...c, banner: { ...CONFIG_DEFAULT.banner, ...(c.banner || {}) } }; }
+                if (snap.exists()) { const c = snap.data(); config = { ...CONFIG_DEFAULT, ...c, banner: { ...CONFIG_DEFAULT.banner, ...(c.banner || {}) }, goal: { ...CONFIG_DEFAULT.goal, ...(c.goal || {}) } }; }
                 // Première ouverture : on crée les options par défaut (le site les lit ; sans elles, une erreur 404 apparaît dans la console)
                 else await setDoc(doc(db, 'market_prices', 'site_config'), { ...CONFIG_DEFAULT, updatedAt: new Date().toISOString() });
             } catch (e) { console.warn('Options non chargées', e); }
@@ -785,6 +847,11 @@
             f.showCounter.checked = config.showCounter !== false;
             f.bannerOn.checked = !!config.banner.on;
             f.bannerFr.value = config.banner.fr || ''; f.bannerEn.value = config.banner.en || ''; f.bannerLink.value = config.banner.link || '';
+            f.goalOn.checked = !!config.goal.on;
+            f.goalTarget.value = config.goal.target || ''; f.goalFr.value = config.goal.fr || ''; f.goalEn.value = config.goal.en || '';
+            f.kofiMoments.checked = config.kofiMoments !== false;
+            supporters = Array.isArray(config.supporters) ? [...config.supporters] : [];
+            renderSupporters();
         }
         document.getElementById('options-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -792,8 +859,13 @@
             const link = f.bannerLink.value.trim();
             if (link && !/^(https:\/\/|[\w-]+\.html)/.test(link)) { msg.style.color = 'var(--color-red)'; msg.textContent = 'Lien : une page du site (ex. nouveautes.html) ou une adresse https://'; return; }
             if (f.bannerOn.checked && !f.bannerFr.value.trim()) { msg.style.color = 'var(--color-red)'; msg.textContent = 'Écris au moins le texte en français du bandeau.'; return; }
+            const target = Math.round(Number(f.goalTarget.value));
+            if (f.goalOn.checked && !(target > 0)) { msg.style.color = 'var(--color-red)'; msg.textContent = 'Indique le montant de l\'objectif du mois.'; return; }
             config = { autoRefresh: f.autoRefresh.checked, showCounter: f.showCounter.checked,
-                banner: { on: f.bannerOn.checked, fr: f.bannerFr.value.trim(), en: f.bannerEn.value.trim(), link }, updatedAt: new Date().toISOString() };
+                banner: { on: f.bannerOn.checked, fr: f.bannerFr.value.trim(), en: f.bannerEn.value.trim(), link },
+                goal: { on: f.goalOn.checked, target: target > 0 ? target : 20, fr: f.goalFr.value.trim(), en: f.goalEn.value.trim() },
+                kofiMoments: f.kofiMoments.checked, supporters: [...supporters],
+                updatedAt: new Date().toISOString() };
             try {
                 await setDoc(doc(db, 'market_prices', 'site_config'), config);
                 await setDoc(doc(db, 'market_prices', 'site_stats'), { showCounter: config.showCounter }, { merge: true });
@@ -809,6 +881,7 @@
                 const snap = await getDocsFromCache(collection(db, 'users'));
                 if (!snap.size) return false;
                 const users = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+                setMembers(users);
                 let history = null;
                 try { const h = await getDocFromCache(doc(db, 'market_prices', 'history')); if (h.exists()) history = h.data(); } catch (e) { /* pas en cache */ }
                 stats = computeStats(users, baseData, FALLBACK_RATES, new Date());
@@ -877,6 +950,7 @@
                 log(`Utilisateurs scannés : ${usersSnap.size}`);
 
                 const users = usersSnap.docs.map(d => ({ id: d.id, data: d.data() }));
+                setMembers(users);
                 stats = computeStats(users, baseData, rates, new Date());
                 render(stats, { source, live });
                 // Historique des cotes recalculé à chaque fois (pour l'indice du marché), publié seulement en mode actualisation

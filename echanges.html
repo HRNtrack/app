@@ -296,6 +296,7 @@
         import { PUBLIC_COLLECTION, toPublicProfile } from './assets/public-profile.js';
         import { computeTradeMatches, myTradeSummary } from './assets/trade.js';
         import { contactChipsHtml } from './assets/socials.js';
+        import { siteConfig, supporterBadge } from './assets/support.js';
         import { baseData } from './data.js?v=2026-12-04-2';
 
         const translations = withCommon({
@@ -369,11 +370,19 @@
             return `<div class="figs">${shown.map(figHtml).join('')}</div>` + (list.length > MAX_FIGS ? `<div class="more">${esc(fmt('more', { n: list.length - MAX_FIGS }))}</div>` : '');
         }
 
+        // Badge « ☕ Soutien » (membres choisis dans la page admin)
+        let supporterIds = new Set();
+        siteConfig().then(c => {
+            supporterIds = new Set(Array.isArray(c.supporters) ? c.supporters : []);
+            if (supporterIds.size && state.status === 'ready') renderList();
+        });
+
         function matchHtml(m) {
             const initial = (m.pseudo || '?').trim().charAt(0).toUpperCase() || '?';
             const avatar = m.avatar && /^https:\/\//i.test(m.avatar) ? `<img src="${esc(m.avatar)}" alt="">` : esc(initial);
             const wishForMe = m.theyGive.filter(x => x.wished).length, wishForThem = m.iGive.filter(x => x.wished).length;
             const tags = [
+                supporterIds.has(m.uid) ? supporterBadge() : '',
                 m.mutual ? `<span class="tag mutual">${esc(t('tagMutual'))}</span>` : '',
                 wishForMe ? `<span class="tag wish">⭐ ${esc(fmt('tagWish', { n: wishForMe }))}</span>` : '',
                 wishForThem ? `<span class="tag">${esc(fmt('tagWishThem', { n: wishForThem }))}</span>` : ''

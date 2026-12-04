@@ -3,7 +3,7 @@
 export default {
     common: {
         navHome: "首页", navCollection: "收藏", navStats: "统计", navTrade: "交换", navMarket: "行情",
-        searchOpen: "🔎 搜索手办", navDonors: "捐赠", navContact: "联系", navSupport: "支持我们", navReleases: "网站更新", skipLink: "跳到主要内容",
+        searchOpen: "🔎 搜索手办", navDonors: "捐赠", navContact: "联系", navSupport: "请喝咖啡", navReleases: "网站更新", skipLink: "跳到主要内容",
         authLogin: "登录", authAccount: "我的账户", authDesc: "把你的收藏保存到云端。",
         btnLogin: "登录", btnRegister: "创建账户（邮箱）", btnCancel: "取消", btnGoogle: "使用 Google 继续", btnForgot: "忘记密码？",
         footerDesc: "管理、估值并集齐你的 Hirono 手办收藏的好帮手。",
@@ -343,6 +343,13 @@ export default {
             unsupported: "你的浏览器暂不支持通知。",
             enabled: "提醒已开启：下次发售时我们会通知你。", disabled: "已在此设备上关闭提醒。",
             error: "暂时无法开启提醒，请稍后再试。"
+        },
+        support: {
+            seriesDone: "🎉 「{s}」系列已集齐！", countDone: "🎉 你的收藏已有 {n} 个手办！",
+            body: "HRNtrack 免费、无广告，由一个人维护。如果这个网站对你有帮助，请我喝杯咖啡，帮助它继续运行。",
+            cta: "☕ 请我喝咖啡", later: "以后再说", close: "关闭",
+            goalOf: "{m}目标", goalReached: "目标已达成，谢谢！💛",
+            badge: "☕ 支持者", badgeTitle: "在 Ko-fi 上支持 HRNtrack"
         }
     }
 };

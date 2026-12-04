@@ -337,12 +337,48 @@
     // --- BANDEAU D'ANNONCE (option de la page admin : market_prices/site_config.banner) ---
     // Lu par l'API REST publique de Firestore (sans charger le SDK), gardé 10 min dans la session.
     // Chaque visiteur peut le fermer : il ne revient que si le message change.
+    // --- OPTIONS DU SITE (market_prices/site_config, réglées dans admin.html) ---
+    // Lues par l'API REST publique de Firestore, gardées 10 min par session.
+    // window.hrnSiteConfig() → Promise<{ banner, goal, supporters, kofiMoments, … }> (objet vide si hors ligne)
+    const CFG_URL = 'https://firestore.googleapis.com/v1/projects/hrntrack-1cfe3/databases/(default)/documents/market_prices/site_config';
+    function fsValue(v) {
+        if (!v || typeof v !== 'object') return null;
+        if ('stringValue' in v) return v.stringValue;
+        if ('booleanValue' in v) return v.booleanValue;
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('doubleValue' in v) return v.doubleValue;
+        if ('timestampValue' in v) return v.timestampValue;
+        if (v.mapValue) { const o = {}; const f = v.mapValue.fields || {}; for (const k in f) o[k] = fsValue(f[k]); return o; }
+        if (v.arrayValue) return (v.arrayValue.values || []).map(fsValue);
+        return null;
+    }
+    window.hrnFsValue = fsValue;
+    let cfgPromise = null;
+    window.hrnSiteConfig = function () {
+        if (cfgPromise) return cfgPromise;
+        const KEY = 'HRN_SITECFG';
+        try {
+            const c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+            if (c && Date.now() - c.t < 600000) return (cfgPromise = Promise.resolve(c.v || {}));
+        } catch (e) { /* stockage indisponible */ }
+        cfgPromise = fetch(CFG_URL)
+            .then(r => (r.ok ? r.json() : null))
+            .then(j => {
+                const v = j && j.fields ? fsValue({ mapValue: { fields: j.fields } }) : {};
+                try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* stockage indisponible */ }
+                return v;
+            })
+            .catch(() => ({}));
+        return cfgPromise;
+    };
+
+    // --- BANDEAU D'ANNONCE (option « bandeau » de la page admin) ---
     (function siteBanner() {
         if (/\/admin\.html$/.test(location.pathname)) return;
-        const KEY = 'HRN_BANNER', DISMISS = 'HRN_BANNER_CLOSED';
-        const show = (b) => {
+        const DISMISS = 'HRN_BANNER_CLOSED';
+        const show = (b, id) => {
             if (!b || !b.on || !b.fr) return;
-            const id = b.id || (b.fr + b.en);
+            id = id || (b.fr + b.en);
             try { if (localStorage.getItem(DISMISS) === id) return; } catch (e) { /* stockage indisponible */ }
             const text = SITE_LANG === 'fr' ? b.fr : (b.en || b.fr);
             const bar = document.createElement('div');
@@ -360,21 +396,7 @@
             const nav = document.querySelector('.top-nav');
             if (nav) nav.after(bar); else document.body.prepend(bar);
         };
-        let cached = null;
-        try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* stockage indisponible */ }
-        const start = () => {
-            if (cached && Date.now() - cached.t < 600000) { show(cached.b); return; }
-            fetch('https://firestore.googleapis.com/v1/projects/hrntrack-1cfe3/databases/(default)/documents/market_prices/site_config')
-                .then(r => (r.ok ? r.json() : null))
-                .then(j => {
-                    const f = j && j.fields && j.fields.banner && j.fields.banner.mapValue && j.fields.banner.mapValue.fields;
-                    const v = (k) => (f && f[k] ? (f[k].stringValue ?? f[k].booleanValue) : '');
-                    const b = f ? { on: v('on') === true, fr: v('fr') || '', en: v('en') || '', link: v('link') || '', id: (j.fields.updatedAt && j.fields.updatedAt.stringValue) || '' } : null;
-                    try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), b })); } catch (e) { /* stockage indisponible */ }
-                    show(b);
-                })
-                .catch(() => { /* hors ligne : pas de bandeau */ });
-        };
+        const start = () => window.hrnSiteConfig().then(c => show(c.banner, c.updatedAt));
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     })();
 

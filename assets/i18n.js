@@ -12,7 +12,7 @@ export const commonTranslations = {
         searchOpen: "🔎 Rechercher une figurine",
         navDonors: "Dons",
         navContact: "Contact",
-        navSupport: "Soutenir",
+        navSupport: "Un café",
         navReleases: "Mises à jour", skipLink: "Aller au contenu",
         // Connexion
         authLogin: "Connexion",
@@ -49,7 +49,7 @@ export const commonTranslations = {
         searchOpen: "🔎 Search a figure",
         navDonors: "Donations",
         navContact: "Contact",
-        navSupport: "Support",
+        navSupport: "Coffee",
         navReleases: "Updates", skipLink: "Skip to content",
         // Connexion
         authLogin: "Login",
