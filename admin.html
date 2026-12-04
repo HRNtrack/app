@@ -300,6 +300,35 @@
             font-size: 40px; margin-bottom: 20px; background: var(--color-sand); border: 1px solid var(--color-border); width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--color-dark);
         }
         .chart-note { font-size: 11px; color: var(--color-text-sub); margin-top: 10px; min-height: 1em; }
+
+        /* --- POULS DU SITE --- */
+        .sync-line { font-size: 0.78rem !important; color: #C6A875 !important; margin-top: 12px !important; }
+        .delta { font-size: 0.8rem; font-weight: 700; vertical-align: middle; }
+        .delta.up { color: var(--color-green); } .delta.down { color: var(--color-red); } .delta.flat { color: var(--text-sub); }
+        .pulse-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        @media (max-width: 900px) { .pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 520px) { .pulse-grid { grid-template-columns: 1fr; } }
+        .pulse-modules { margin-bottom: 10px; }
+        .pulse-modules .module-content { max-height: none; }
+        .funnel { padding: 16px 20px; display: grid; gap: 10px; }
+        .funnel-row { display: grid; grid-template-columns: 170px 1fr 70px; gap: 10px; align-items: center; font-size: 0.78rem; }
+        .funnel-row i { display: block; height: 18px; background: var(--color-dark); min-width: 2px; transition: width .6s ease; }
+        .funnel-row b { text-align: right; }
+        .funnel-row small { color: var(--text-sub); font-weight: 400; display: block; font-size: 0.66rem; }
+        @media (max-width: 600px) { .funnel-row { grid-template-columns: 110px 1fr 60px; } }
+        .bar-cell { display: flex; align-items: center; gap: 8px; }
+        .bar-cell i { display: inline-block; height: 8px; background: var(--color-green); min-width: 2px; }
+
+        /* --- OPTIONS --- */
+        .options-card { background: var(--surface); border: 1px solid var(--color-border); box-shadow: var(--shadow); padding: 20px 22px; display: grid; gap: 14px; margin-bottom: 30px; }
+        .opt { display: flex; gap: 12px; align-items: flex-start; font-size: 0.84rem; line-height: 1.5; cursor: pointer; }
+        .opt input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--color-green); flex-shrink: 0; }
+        .opt-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding-left: 30px; }
+        .opt-fields label { display: grid; gap: 5px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-sub); }
+        .opt-fields input { padding: 9px 11px; border: 1px solid var(--color-border); background: var(--bg-body); color: var(--text-main); font: 400 0.84rem var(--font-sans); text-transform: none; letter-spacing: 0; }
+        .opt-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .opt-foot .btn-calc { padding: 10px 22px; }
+        #options-msg { font-size: 0.8rem; color: var(--color-green); font-weight: 600; }
     </style>
 </head>
 <body>
@@ -335,7 +364,70 @@
             <div class="admin-badge">ADMIN CONNECTÉ</div>
             <h1>HRNtrack Analytics</h1>
             <p>Vue d'ensemble certifiée de l'écosystème, santé de la base et maintenance des prix.</p>
+            <p class="sync-line" id="sync-line" role="status" aria-live="polite">Chargement…</p>
         </div>
+
+        <!-- ================= POULS DU SITE ================= -->
+        <div class="section-label">Pouls du site</div>
+        <div class="kpi-grid pulse-grid">
+            <div class="kpi-card" style="border-left-color: var(--color-green);">
+                <div><div class="kpi-label">Nouveaux inscrits · 30 j</div><div class="kpi-value"><span id="p-new30">…</span> <span class="delta" id="p-new30-delta"></span></div></div>
+                <div class="kpi-sub" id="p-new30-sub">…</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: var(--color-blue);">
+                <div><div class="kpi-label">Actifs · 7 j</div><div class="kpi-value" id="p-active7">…</div></div>
+                <div class="kpi-sub" id="p-active7-sub">…</div>
+            </div>
+            <div class="kpi-card">
+                <div><div class="kpi-label">Taux d'activation</div><div class="kpi-value" id="p-activation">…</div></div>
+                <div class="kpi-sub" id="p-activation-sub">Inscrits qui ont commencé une collection</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: var(--color-gold);">
+                <div><div class="kpi-label">Figurines ajoutées · 30 j</div><div class="kpi-value"><span id="p-added30">…</span> <span class="delta" id="p-added30-delta"></span></div></div>
+                <div class="kpi-sub">D'après les dates d'achat saisies</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: var(--color-purple);">
+                <div><div class="kpi-label">Bourse aux échanges</div><div class="kpi-value" id="p-traders">…</div></div>
+                <div class="kpi-sub" id="p-traders-sub">…</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: var(--color-red);">
+                <div><div class="kpi-label">Indice du marché</div><div class="kpi-value" id="p-index">…</div></div>
+                <div class="kpi-sub" id="p-index-sub">…</div>
+            </div>
+        </div>
+
+        <div class="modules-grid pulse-modules">
+            <div class="admin-module">
+                <div class="module-header"><h3>Entonnoir des collectionneurs</h3></div>
+                <div class="module-content funnel" id="p-funnel"></div>
+            </div>
+            <div class="admin-module">
+                <div class="module-header"><h3>Bourse aux échanges & partage</h3></div>
+                <div class="module-content"><table class="data-table" id="p-sharing"></table></div>
+            </div>
+            <div class="admin-module">
+                <div class="module-header"><h3>Marché : mouvements sur 6 mois</h3></div>
+                <div class="module-content"><table class="data-table" id="p-movers"></table></div>
+            </div>
+            <div class="admin-module">
+                <div class="module-header"><h3>Adoption des dernières séries</h3></div>
+                <div class="module-content"><table class="data-table" id="p-adoption"></table></div>
+            </div>
+        </div>
+
+        <!-- ================= OPTIONS DU SITE ================= -->
+        <div class="section-label">Options du site</div>
+        <form class="options-card" id="options-form">
+            <label class="opt"><input type="checkbox" name="autoRefresh"><span><strong>Actualisation automatique</strong> à l'ouverture de cette page : cotes, historique, rareté, compteur et fiches publiques recalculés et publiés.</span></label>
+            <label class="opt"><input type="checkbox" name="showCounter"><span><strong>Compteur de collectionneurs</strong> sur l'accueil (« Plus de … collectionneurs nous font confiance »).</span></label>
+            <label class="opt"><input type="checkbox" name="bannerOn"><span><strong>Bandeau d'annonce</strong> en haut de toutes les pages du site (fermable par chaque visiteur).</span></label>
+            <div class="opt-fields">
+                <label>Texte en français<input type="text" name="bannerFr" maxlength="160" placeholder="Ex. Between Places est arrivée : 21 nouvelles figurines !"></label>
+                <label>Texte en anglais (autres langues)<input type="text" name="bannerEn" maxlength="160" placeholder="Ex. Between Places is here: 21 new figures!"></label>
+                <label>Lien (facultatif)<input type="text" name="bannerLink" maxlength="200" placeholder="nouveautes.html ou https://…"></label>
+            </div>
+            <div class="opt-foot"><button type="submit" class="btn-calc">Enregistrer les options</button><span id="options-msg" role="status" aria-live="polite"></span></div>
+        </form>
 
         <div class="section-label">Santé de la Base & Engagement</div>
         <div class="kpi-grid">
@@ -651,9 +743,10 @@
         import { app } from './assets/firebase.js';
         import { db as sharedDb } from './assets/db.js';
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, collection, getDocs, doc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, getDocsFromCache, getDoc, getDocFromCache, doc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { PUBLIC_COLLECTION, toPublicProfile, samePublicProfile, publicProfileDoc } from './assets/public-profile.js';
-        import { computeStats, computeCoteHistory, computeRarity, fetchRates, MIN_PRICES } from './assets/admin-stats.js';
+        import { computeStats, computeCoteHistory, computeRarity, computeInsights, fetchRates, FALLBACK_RATES, MIN_PRICES } from './assets/admin-stats.js';
+        import { NETWORKS } from './assets/socials.js';
         
         let baseData = [];
         try {
@@ -672,11 +765,68 @@
         let userChartInstance = null, volumeChartInstance = null, currencyChartInstance = null,
             conditionChartInstance = null, recencyChartInstance = null;
 
-        onAuthStateChanged(auth, (user) => {
+        // ================================================================
+        // OPTIONS DU SITE : market_prices/site_config (lecture publique, écriture admin)
+        //   autoRefresh : à l'ouverture de cette page, tout est recalculé ET publié (cotes, historique…)
+        //   showCounter : compteur de collectionneurs sur l'accueil (recopié dans site_stats)
+        //   banner      : bandeau d'annonce sur tout le site (assets/site.js)
+        // ================================================================
+        const CONFIG_DEFAULT = { autoRefresh: true, showCounter: true, banner: { on: false, fr: '', en: '', link: '' } };
+        let config = structuredClone(CONFIG_DEFAULT);
+        async function loadConfig() {
+            try {
+                const snap = await getDoc(doc(db, 'market_prices', 'site_config'));
+                if (snap.exists()) { const c = snap.data(); config = { ...CONFIG_DEFAULT, ...c, banner: { ...CONFIG_DEFAULT.banner, ...(c.banner || {}) } }; }
+                // Première ouverture : on crée les options par défaut (le site les lit ; sans elles, une erreur 404 apparaît dans la console)
+                else await setDoc(doc(db, 'market_prices', 'site_config'), { ...CONFIG_DEFAULT, updatedAt: new Date().toISOString() });
+            } catch (e) { console.warn('Options non chargées', e); }
+            const f = document.getElementById('options-form');
+            f.autoRefresh.checked = config.autoRefresh !== false;
+            f.showCounter.checked = config.showCounter !== false;
+            f.bannerOn.checked = !!config.banner.on;
+            f.bannerFr.value = config.banner.fr || ''; f.bannerEn.value = config.banner.en || ''; f.bannerLink.value = config.banner.link || '';
+        }
+        document.getElementById('options-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const f = e.target, msg = document.getElementById('options-msg');
+            const link = f.bannerLink.value.trim();
+            if (link && !/^(https:\/\/|[\w-]+\.html)/.test(link)) { msg.style.color = 'var(--color-red)'; msg.textContent = 'Lien : une page du site (ex. nouveautes.html) ou une adresse https://'; return; }
+            if (f.bannerOn.checked && !f.bannerFr.value.trim()) { msg.style.color = 'var(--color-red)'; msg.textContent = 'Écris au moins le texte en français du bandeau.'; return; }
+            config = { autoRefresh: f.autoRefresh.checked, showCounter: f.showCounter.checked,
+                banner: { on: f.bannerOn.checked, fr: f.bannerFr.value.trim(), en: f.bannerEn.value.trim(), link }, updatedAt: new Date().toISOString() };
+            try {
+                await setDoc(doc(db, 'market_prices', 'site_config'), config);
+                await setDoc(doc(db, 'market_prices', 'site_stats'), { showCounter: config.showCounter }, { merge: true });
+                msg.style.color = 'var(--color-green)'; msg.textContent = '✓ Options enregistrées (visibles sur le site d\'ici quelques minutes).';
+            } catch (err) { msg.style.color = 'var(--color-red)'; msg.textContent = 'Échec de l\'enregistrement : ' + (err.code || err.message); }
+        });
+
+        const sync = (txt) => setText('sync-line', txt);
+
+        // Affichage instantané : dernières données gardées par Firestore sur cet appareil, sans réseau
+        async function quickRender() {
+            try {
+                const snap = await getDocsFromCache(collection(db, 'users'));
+                if (!snap.size) return false;
+                const users = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+                let history = null;
+                try { const h = await getDocFromCache(doc(db, 'market_prices', 'history')); if (h.exists()) history = h.data(); } catch (e) { /* pas en cache */ }
+                stats = computeStats(users, baseData, FALLBACK_RATES, new Date());
+                render(stats, { source: 'taux de secours (affichage rapide)', live: false });
+                renderInsights(computeInsights(users, baseData, history, stats.cotes, new Date()));
+                sync('⚡ Affichage instantané (dernières données de cet appareil) · actualisation en cours…');
+                return true;
+            } catch (e) { return false; }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
             if (user && user.uid === ADMIN_UID) {
                 document.getElementById('intruder').style.display = 'none';
                 document.getElementById('admin-panel').style.display = 'block';
-                runAnalysis(true);
+                await loadConfig();
+                await quickRender();
+                // Actualisation automatique (option) : tout est recalculé et publié dès l'ouverture
+                runAnalysis(config.autoRefresh === false);
             } else {
                 document.getElementById('intruder').style.display = 'flex';
                 document.getElementById('admin-panel').style.display = 'none';
@@ -729,6 +879,9 @@
                 const users = usersSnap.docs.map(d => ({ id: d.id, data: d.data() }));
                 stats = computeStats(users, baseData, rates, new Date());
                 render(stats, { source, live });
+                // Historique des cotes recalculé à chaque fois (pour l'indice du marché), publié seulement en mode actualisation
+                const history = computeCoteHistory(users, baseData, rates, new Date());
+                renderInsights(computeInsights(users, baseData, history, stats.cotes, new Date()));
 
                 // Chiffres publics affichés sur l'accueil (lisibles par tous) : mis à jour à chaque ouverture de la page admin
                 try {
@@ -737,6 +890,7 @@
                         collectors: stats.usersWithItems,
                         figures: stats.totalQty,
                         catalogSize: baseData.length,
+                        showCounter: config.showCounter !== false,
                         updatedAt: new Date().toISOString()
                     });
                     log(`Compteur public mis à jour : ${stats.userCount} utilisateurs.`);
@@ -775,15 +929,19 @@
                     } catch (e) { log('⚠️ Erreur de sauvegarde des cotes (droits Firestore ?)'); }
                     // Historique sur 6 mois (graphique dans la fiche des figurines, page Collection)
                     try {
-                        const history = computeCoteHistory(users, baseData, rates, new Date());
                         await setDoc(doc(db, 'market_prices', 'history'), history);
                         log(`✅ Historique des cotes (${history.months[0]} → ${history.months[history.months.length - 1]}) : ${Object.keys(history.items).length} figurines avec une courbe.`);
                     } catch (e) { log('⚠️ Historique des cotes non enregistré (droits Firestore sur market_prices/history ?)'); }
                 }
                 log('Analyse terminée.');
+                const hh = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                sync(readOnly
+                    ? `✓ Données à jour (${hh}) · actualisation automatique désactivée : cotes non republiées (bouton « Mettre à jour les cotes » plus bas)`
+                    : `✓ Tout est à jour et publié (${hh}) : ${Object.keys(stats.cotes).length} cotes, historique, rareté, compteur et fiches publiques`);
             } catch (e) {
                 console.error('ERREUR PRINCIPALE:', e);
                 log(`ERREUR CRITIQUE : ${e.message}`);
+                sync('⚠️ Actualisation impossible : ' + e.message);
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -893,6 +1051,65 @@
             currencyChartInstance = doughnut('chartCurrency', currencyChartInstance, s.currencyCounts);
             conditionChartInstance = doughnut('chartCondition', conditionChartInstance, s.conditionCounts);
             recencyChartInstance = bars('chartRecency', recencyChartInstance, s.recency);
+        }
+
+        // ================================================================
+        // POULS DU SITE (assets/admin-stats.js → computeInsights)
+        // ================================================================
+        const deltaHtml = (now, prev) => {
+            if (!prev && !now) return '';
+            if (!prev) return '<span class="delta up">nouveau</span>';
+            const d = Math.round(((now - prev) / prev) * 100);
+            return `<span class="delta ${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${d} %</span>`;
+        };
+        const signed = (v) => (v === null || v === undefined ? '–' : Math.abs(v) < 0.05 ? '0 %' : `${v > 0 ? '+' : ''}${v.toLocaleString('fr-FR')} %`);
+        function renderInsights(ins) {
+            const html = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
+            setText('p-new30', fmtNum(ins.new30));
+            html('p-new30-delta', deltaHtml(ins.new30, ins.newPrev30));
+            setText('p-new30-sub', `${ins.new7} cette semaine · ${fmtNum(ins.users)} inscrits au total`);
+            setText('p-active7', fmtNum(ins.active7));
+            setText('p-active7-sub', `${fmtNum(ins.active30)} sur 30 jours · ${pct(ins.active30, ins.users)} % des inscrits`);
+            setText('p-activation', pct(ins.withItems, ins.users) + ' %');
+            setText('p-activation-sub', `${fmtNum(ins.withItems)} collectionneurs sur ${fmtNum(ins.users)} inscrits`);
+            setText('p-added30', fmtNum(ins.added30));
+            html('p-added30-delta', deltaHtml(ins.added30, ins.addedPrev30));
+            setText('p-traders', fmtNum(ins.traders));
+            setText('p-traders-sub', `${fmtNum(ins.tradeMatches)} échanges possibles · ${ins.tradeMutualPairs} paires réciproques`);
+            const i1 = ins.market.index1;
+            html('p-index', `<span class="${i1 > 0 ? 'delta up' : i1 < 0 ? 'delta down' : ''}" style="font-size:inherit">${signed(i1)}</span>`);
+            setText('p-index-sub', `sur 1 mois · 6 mois : ${signed(ins.market.index6)} · ${ins.market.priced} figurines cotées`);
+
+            // Entonnoir (largeurs par rapport aux inscrits)
+            const steps = [
+                ['Inscrits', ins.users], ['Ont au moins 1 figurine', ins.withItems], ['10 figurines et plus', ins.with10],
+                ['Au moins 1 série complète', ins.withComplete], ['Collection publique', ins.publicCount], ['Bourse aux échanges', ins.traders]
+            ];
+            html('p-funnel', steps.map(([label, n]) => `<div class="funnel-row"><span>${label}<small>${pct(n, ins.users)} % des inscrits</small></span><i style="width:${Math.max(1, pct(n, ins.users))}%"></i><b>${fmtNum(n)}</b></div>`).join(''));
+
+            // Bourse & partage
+            const netName = (id) => (NETWORKS.find(n => n.id === id) || {}).label || id;
+            const nets = Object.entries(ins.networks).sort((a, b) => b[1] - a[1]);
+            rows('p-sharing', [
+                ['Participants à la bourse', ins.traders], ['… avec au moins un réseau renseigné', ins.tradersWithContact],
+                ['Échanges possibles en ce moment', ins.tradeMatches], ['Paires de membres qui peuvent s\'échanger mutuellement', ins.tradeMutualPairs],
+                ['Collections publiques (lien de partage)', ins.publicCount], ['Collections privées', ins.privateCount],
+                ['Utilisent les objectifs (budget, séries)', ins.withGoals], ['Utilisent les priorités de wishlist', ins.withPriorities],
+                ...nets.map(([id, n]) => [`Réseau : ${esc(netName(id))}`, n])
+            ].map(([l, n]) => `<tr><td>${l}</td><td style="text-align:right; font-weight:700;">${fmtNum(n)}</td></tr>`).join(''));
+
+            // Marché : hausses et baisses
+            const mv = (t, up) => `<tr><td>${labelOf(t.id)}</td><td style="text-align:right;"><div style="font-weight:700; color:var(--color-${up ? 'green' : 'red'});">${t.pct > 0 ? '+' : ''}${t.pct} %</div><div style="font-size:10px; color:var(--color-text-sub);">${t.from} € → ${t.to} €</div></td></tr>`;
+            rows('p-movers', (ins.market.risers.length ? '<tr><th colspan="2">📈 Plus fortes hausses</th></tr>' + ins.market.risers.map(t => mv(t, true)).join('') : '')
+                + (ins.market.fallers.length ? '<tr><th colspan="2">📉 Plus fortes baisses</th></tr>' + ins.market.fallers.map(t => mv(t, false)).join('') : ''),
+                'Pas encore assez d\'historique de cotes');
+
+            // Adoption des dernières séries
+            rows('p-adoption', ins.adoption.map(a => {
+                const p = pct(a.owners, ins.withItems);
+                return `<tr><td><strong>${esc(a.serie)}</strong> <span style="font-size:10px; color:var(--color-text-sub);">(${a.size})</span><div class="bar-cell"><i style="width:${Math.max(2, p)}%"></i><span style="font-size:10px; color:var(--color-text-sub);">${p} % des collectionneurs</span></div></td>
+                    <td style="text-align:right;"><div style="font-weight:700;">${fmtNum(a.owners)} l'ont</div><div style="font-size:10px; color:var(--color-text-sub);">${a.complete} complète(s) · ${a.wishers} la cherchent</div></td></tr>`;
+            }).join(''));
         }
 
         // Couleur d'encre du thème courant (noir en mode clair, crème en mode sombre)

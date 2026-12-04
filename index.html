@@ -1083,6 +1083,8 @@
                 const res = await fetch(url);
                 if (!res.ok) return;
                 const json = await res.json();
+                // Option de la page admin : compteur masqué
+                if (json.fields?.showCounter?.booleanValue === false) { const b = document.querySelector('.user-count-badge'); if (b) b.style.display = 'none'; return; }
                 const n = parseInt(json.fields?.userCount?.integerValue, 10);
                 if (!Number.isFinite(n) || n < 20) return;
                 const rounded = Math.floor(n / 10) * 10;   // « Plus de 230 » pour 237 inscrits

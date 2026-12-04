@@ -334,6 +334,50 @@
         if (navigator.onLine === false) window.hrnNotify(st('offline'), 'info');
     });
 
+    // --- BANDEAU D'ANNONCE (option de la page admin : market_prices/site_config.banner) ---
+    // Lu par l'API REST publique de Firestore (sans charger le SDK), gardé 10 min dans la session.
+    // Chaque visiteur peut le fermer : il ne revient que si le message change.
+    (function siteBanner() {
+        if (/\/admin\.html$/.test(location.pathname)) return;
+        const KEY = 'HRN_BANNER', DISMISS = 'HRN_BANNER_CLOSED';
+        const show = (b) => {
+            if (!b || !b.on || !b.fr) return;
+            const id = b.id || (b.fr + b.en);
+            try { if (localStorage.getItem(DISMISS) === id) return; } catch (e) { /* stockage indisponible */ }
+            const text = SITE_LANG === 'fr' ? b.fr : (b.en || b.fr);
+            const bar = document.createElement('div');
+            bar.className = 'site-banner';
+            bar.setAttribute('role', 'status');
+            const msg = document.createElement(b.link ? 'a' : 'span');
+            msg.className = 'site-banner-text';
+            msg.textContent = text;
+            if (b.link && /^(https:\/\/|[\w-]+\.html)/.test(b.link)) { msg.href = (/^https:/.test(b.link) ? '' : '/') + b.link; msg.textContent = text + ' →'; }
+            const close = document.createElement('button');
+            close.type = 'button'; close.className = 'site-banner-close'; close.textContent = '✕';
+            close.setAttribute('aria-label', st('close'));
+            close.addEventListener('click', () => { bar.remove(); try { localStorage.setItem(DISMISS, id); } catch (e) { /* stockage indisponible */ } });
+            bar.append(msg, close);
+            const nav = document.querySelector('.top-nav');
+            if (nav) nav.after(bar); else document.body.prepend(bar);
+        };
+        let cached = null;
+        try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* stockage indisponible */ }
+        const start = () => {
+            if (cached && Date.now() - cached.t < 600000) { show(cached.b); return; }
+            fetch('https://firestore.googleapis.com/v1/projects/hrntrack-1cfe3/databases/(default)/documents/market_prices/site_config')
+                .then(r => (r.ok ? r.json() : null))
+                .then(j => {
+                    const f = j && j.fields && j.fields.banner && j.fields.banner.mapValue && j.fields.banner.mapValue.fields;
+                    const v = (k) => (f && f[k] ? (f[k].stringValue ?? f[k].booleanValue) : '');
+                    const b = f ? { on: v('on') === true, fr: v('fr') || '', en: v('en') || '', link: v('link') || '', id: (j.fields.updatedAt && j.fields.updatedAt.stringValue) || '' } : null;
+                    try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), b })); } catch (e) { /* stockage indisponible */ }
+                    show(b);
+                })
+                .catch(() => { /* hors ligne : pas de bandeau */ });
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    })();
+
     // --- RECHERCHE GLOBALE (Ctrl + K) ---
     // Le catalogue (data.js) n'est chargé qu'à la première ouverture ; même version que celle importée par la page.
     let catalogPromise = null;

@@ -328,6 +328,14 @@ html[data-auth="in"] body:not(.auth-ready) #main-container { display: block; }  
 html[data-auth="out"] body:not(.auth-ready) #main-container { display: none; }
 html[data-auth="out"] body:not(.auth-ready) #access-denied { display: flex; }
 
+/* Bandeau d'annonce (option de la page admin, assets/site.js) */
+.site-banner { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 48px 10px 16px; position: relative;
+    background: var(--color-dark); color: var(--color-light); font: 600 0.82rem var(--font-sans); text-align: center; line-height: 1.4; }
+.site-banner-text { color: inherit; text-decoration: none; }
+a.site-banner-text:hover { text-decoration: underline; }
+.site-banner-close { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: inherit; font-size: 0.9rem; cursor: pointer; padding: 6px 8px; opacity: 0.7; }
+.site-banner-close:hover, .site-banner-close:focus-visible { opacity: 1; }
+
 /* Lien « Aller au contenu » : caché jusqu'au premier Tab */
 .skip-link {
     position: absolute; left: 8px; top: -60px; z-index: 5000;

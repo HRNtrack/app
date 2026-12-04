@@ -303,3 +303,125 @@ export function computeRarity(stats, catalog, now = new Date()) {
     }
     return { collectors: base, updatedAt: now.toISOString(), owned, wanted };
 }
+
+/**
+ * Indicateurs « pouls du site » de la page admin (fonction pure, testable) :
+ * croissance des inscriptions, activité, activation, entonnoir, partage et bourse aux échanges
+ * (participants, réseaux, échanges possibles), ajouts récents, adoption des dernières séries,
+ * indice du marché (à partir de l'historique des cotes) et usage des fonctions (objectifs, priorités).
+ * @param {Array<{id: string, data: object}>} users
+ * @param {Array<object>} catalog                     baseData
+ * @param {{months: string[], items: Record<string,(number|null)[]>}|null} history   market_prices/history
+ * @param {Record<string, number>} cotes              cotes actuelles (€)
+ */
+export function computeInsights(users, catalog, history = null, cotes = {}, now = new Date()) {
+    const dayMs = 86400000;
+    const ago = (d) => (d ? (now - d) / dayMs : Infinity);
+    const byId = new Map(catalog.map(b => [String(b.ID), b]));
+    const seriesSize = {};
+    for (const b of catalog) seriesSize[b.Serie] = (seriesSize[b.Serie] || 0) + 1;
+    // Dernières séries ajoutées au catalogue (ordre d'apparition dans data.js)
+    const seriesOrder = [];
+    for (const b of catalog) if (!seriesOrder.includes(b.Serie)) seriesOrder.push(b.Serie);
+    const latestSeries = seriesOrder.filter(s => !/^(special|limited|accessor)/i.test(s)).slice(-3).reverse();
+
+    const r = {
+        users: users.length, new7: 0, new30: 0, newPrev30: 0, active7: 0, active30: 0,
+        withItems: 0, with10: 0, withComplete: 0, withGoals: 0, withPriorities: 0,
+        publicCount: 0, privateCount: 0, traders: 0, tradersWithContact: 0, networks: {},
+        added30: 0, addedPrev30: 0, tradeMatches: 0, tradeMutualPairs: 0,
+        adoption: latestSeries.map(s => ({ serie: s, size: seriesSize[s] || 0, owners: 0, wishers: 0, complete: 0 })),
+        market: { priced: Object.keys(cotes).length, index1: null, index6: null, risers: [], fallers: [] }
+    };
+    const traderData = [];   // { id, doubles:Set, wish:Set }
+
+    for (const u of users) {
+        const d = u.data || {};
+        const meta = d.meta || {};
+        const created = parseDate(meta.createdAt), seen = parseDate(meta.lastSeen);
+        const a = ago(created);
+        if (a <= 7) r.new7++;
+        if (a <= 30) r.new30++; else if (a <= 60) r.newPrev30++;
+        if (ago(seen) <= 7) r.active7++;
+        if (ago(seen) <= 30) r.active30++;
+
+        const owned = new Map(), wish = new Set();
+        let prios = false;
+        for (const item of Array.isArray(d.collection) ? d.collection : []) {
+            if (!item) continue;
+            const id = String(item.ID ?? item.id ?? '');
+            if (!byId.has(id)) continue;
+            const st = String(item.Status ?? item.status ?? '').toLowerCase();
+            if (WISH.has(st)) { wish.add(id); if (item.Priority) prios = true; continue; }
+            if (!OWNED.has(st)) continue;
+            const q = Math.max(1, parseInt(item.Quantity ?? item.quantity, 10) || 1);
+            owned.set(id, q);
+            const pd = parseDate(item['Purchase date'] || item.purchaseDate);
+            if (pd && pd <= now) { const days = ago(pd); if (days <= 30) r.added30 += q; else if (days <= 60) r.addedPrev30 += q; }
+        }
+        const ownedQty = [...owned.values()].reduce((x, y) => x + y, 0);
+        if (owned.size) r.withItems++;
+        if (ownedQty >= 10) r.with10++;
+        if (prios) r.withPriorities++;
+        const g = d.goals || {};
+        if ((Number(g.budget) || 0) > 0 || (Array.isArray(g.series) && g.series.length)) r.withGoals++;
+
+        // Séries complètes
+        const perSerie = {};
+        for (const id of owned.keys()) { const s = byId.get(id).Serie; perSerie[s] = (perSerie[s] || 0) + 1; }
+        if (Object.entries(perSerie).some(([s, n]) => !/^(special|limited|accessor)/i.test(s) && n >= seriesSize[s])) r.withComplete++;
+        for (const ad of r.adoption) {
+            const n = perSerie[ad.serie] || 0;
+            if (n) ad.owners++;
+            if (n >= ad.size) ad.complete++;
+            if ([...wish].some(id => byId.get(id).Serie === ad.serie)) ad.wishers++;
+        }
+
+        // Partage et bourse aux échanges (mêmes règles que public-profile.js)
+        const profile = d.profile || {};
+        const isPublic = profile.isPublic !== false;
+        if (owned.size || wish.size) { if (isPublic) r.publicCount++; else r.privateCount++; }
+        if (isPublic && profile.trade === true) {
+            r.traders++;
+            const contacts = profile.contacts && typeof profile.contacts === 'object' ? Object.entries(profile.contacts).filter(([, v]) => String(v || '').trim()) : [];
+            if (contacts.length || String(profile.contact || '').trim()) r.tradersWithContact++;
+            for (const [net] of contacts) r.networks[net] = (r.networks[net] || 0) + 1;
+            traderData.push({ id: u.id, doubles: new Set([...owned].filter(([, q]) => q >= 2).map(([id]) => id)), wish });
+        }
+    }
+
+    // Échanges possibles : (A peut donner à B) = un doublon de A est dans la wishlist de B
+    for (const A of traderData) for (const B of traderData) {
+        if (A === B) continue;
+        let n = 0;
+        for (const id of A.doubles) if (B.wish.has(id)) n++;
+        r.tradeMatches += n;
+        if (n && A.id < B.id) { for (const id of B.doubles) if (A.wish.has(id)) { r.tradeMutualPairs++; break; } }
+    }
+
+    // Indice du marché : moyenne des cotes des figurines présentes aux deux dates
+    if (history && Array.isArray(history.months) && history.items) {
+        const last = history.months.length - 1;
+        const indexFrom = (k) => {
+            if (k < 0) return null;
+            let a = 0, b = 0, n = 0;
+            for (const [id, vals] of Object.entries(history.items)) {
+                const now$ = cotes[id] || vals[last], then = vals[k];
+                if (now$ > 0 && then > 0) { a += now$; b += then; n++; }
+            }
+            return n >= 3 ? Math.round(((a - b) / b) * 1000) / 10 : null;
+        };
+        r.market.index1 = indexFrom(last - 1);
+        r.market.index6 = indexFrom(0);
+        const trends = [];
+        for (const [id, vals] of Object.entries(history.items)) {
+            const cur = cotes[id] || vals[last];
+            const first = vals.find(v => v > 0);
+            if (cur > 0 && first > 0 && first !== cur) trends.push({ id, from: first, to: cur, pct: Math.round(((cur - first) / first) * 100) });
+        }
+        trends.sort((x, y) => y.pct - x.pct);
+        r.market.risers = trends.filter(t => t.pct > 0).slice(0, 5);
+        r.market.fallers = trends.filter(t => t.pct < 0).reverse().slice(0, 5);
+    }
+    return r;
+}
