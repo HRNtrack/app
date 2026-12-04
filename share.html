@@ -38,9 +38,8 @@
             background-color: var(--bg-body); color: var(--text-main); font-family: var(--font-sans);
             margin: 0; padding: 0; -webkit-font-smoothing: antialiased;
             display: flex; flex-direction: column; min-height: 100vh;
-            opacity: 0; transition: opacity 0.3s ease-in-out;
+            
         }
-        body.ready { opacity: 1; }
         [hidden] { display: none !important; }
 
         .cta-btn {
@@ -363,7 +362,7 @@
         import { rankFor, isSpecialSerie } from './assets/collection-stats.js';
         import { PUBLIC_COLLECTION, toPublicProfile } from './assets/public-profile.js';
         import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-        import { baseData } from './data.js?v=2026-12-04-1';
+        import { baseData } from './data.js?v=2026-12-04-2';
 
         const db = sharedDb;   // base avec cache local (assets/db.js)
 

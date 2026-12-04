@@ -50,10 +50,7 @@
             flex-direction: column; 
             min-height: 100vh;
             padding-bottom: var(--nav-height-mobile);
-            opacity: 0; 
-            transition: opacity 0.3s ease-in-out;
         }
-        body.auth-ready { opacity: 1; }
 
         /* --- NAVIGATION SUPÉRIEURE --- */
 
@@ -302,7 +299,7 @@
         import { computeMarket } from './assets/market.js';
         import { figureSlugs, figureHref } from './assets/figure-url.js';
         import { formatMoney, refreshRates } from './assets/money.js';
-        import { baseData } from './data.js?v=2026-12-04-1';
+        import { baseData } from './data.js?v=2026-12-04-2';
 
         const translations = withCommon({
             fr: {

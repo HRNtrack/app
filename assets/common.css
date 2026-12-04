@@ -310,6 +310,24 @@ dialog.hrn-dialog::backdrop {
 }
 
 /* Texte lu par les lecteurs d'écran mais invisible à l'écran (libellés des champs) */
+/* Pages liées au compte (Collection, Statistiques) : le haut de page s'affiche tout de suite.
+   En attendant la vérification de connexion (body.auth-ready), un squelette animé remplace le contenu.
+   Si l'on n'était pas connecté à la dernière visite (html[data-auth="out"], assets/theme.js), « Accès restreint » s'affiche directement. */
+body:not(.auth-ready) #main-container { position: relative; min-height: 70vh; }
+body:not(.auth-ready) #main-container > * { visibility: hidden; }
+body:not(.auth-ready) #main-container::before {
+    content: ''; position: absolute; left: 20px; right: 20px; top: 24px; height: 60vh; max-width: 1240px; margin: 0 auto;
+    background:
+        linear-gradient(var(--surface), var(--surface)) 0 0 / 100% 110px no-repeat,
+        repeating-linear-gradient(90deg, var(--surface) 0 calc(20% - 8px), transparent calc(20% - 8px) 20%) 0 134px / 100% calc(100% - 134px) no-repeat;
+    border-radius: 2px; opacity: 0.85; animation: hrn-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes hrn-pulse { from { opacity: 0.45; } to { opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) { body:not(.auth-ready) #main-container::before { animation: none; } }
+html[data-auth="in"] body:not(.auth-ready) #main-container { display: block; }   /* ces pages cachent .container par défaut */
+html[data-auth="out"] body:not(.auth-ready) #main-container { display: none; }
+html[data-auth="out"] body:not(.auth-ready) #access-denied { display: flex; }
+
 /* Lien « Aller au contenu » : caché jusqu'au premier Tab */
 .skip-link {
     position: absolute; left: 8px; top: -60px; z-index: 5000;

@@ -2,6 +2,10 @@
 // Chargé dans le <head> (script classique, synchrone) pour appliquer le thème AVANT l'affichage, sans flash.
 // Par défaut : suit le réglage du système. Un clic sur le bouton fixe le choix (mémorisé sur l'appareil).
 (function () {
+    // Indice « connecté à la dernière visite » (posé par assets/auth.js) : les pages liées au compte
+    // affichent tout de suite le bon cadre (contenu ou « Accès restreint ») sans attendre Firebase.
+    try { document.documentElement.dataset.auth = localStorage.getItem('HRN_AUTH') === '1' ? 'in' : 'out'; } catch (e) { /* stockage indisponible */ }
+
     var KEY = 'HRN_THEME';
     var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 

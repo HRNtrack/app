@@ -64,6 +64,9 @@ export function updateAuthButtons(loggedIn, { onAccountPage = false } = {}) {
     const btn = document.getElementById('auth-trigger');
     const btnMob = document.getElementById('auth-trigger-mob');
     const goToAccount = onAccountPage ? () => {} : () => { window.location.href = "compte.html"; };
+    // Indice pour la prochaine page (lu par assets/theme.js avant l'affichage)
+    try { localStorage.setItem('HRN_AUTH', loggedIn ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
+    document.documentElement.dataset.auth = loggedIn ? 'in' : 'out';
     if (btn) {
         btn.classList.toggle('logged-in', loggedIn);
         btn.onclick = loggedIn ? goToAccount : () => window.toggleAuthModal();

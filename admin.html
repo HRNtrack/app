@@ -657,7 +657,7 @@
         
         let baseData = [];
         try {
-            const module = await import('./data.js?v=2026-12-04-1');
+            const module = await import('./data.js?v=2026-12-04-2');
             baseData = module.baseData || [];
         } catch(e) { console.warn("data.js non chargé, mode dégradé actif."); }
 
