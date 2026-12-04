@@ -442,3 +442,5 @@ dialog.gsearch { background: rgba(26, 26, 26, 0.6); backdrop-filter: blur(3px); 
     letter-spacing: 0.04em; background: var(--color-gold-light); color: var(--text-main); border: 1px solid var(--color-gold);
     white-space: nowrap; vertical-align: middle; }
 .hero-name + .supporter-badge { margin-top: 8px; }
+/* Annonces fermables (assets/auth.js) : l'attribut hidden l'emporte sur display: flex des pages */
+[data-dismiss-id][hidden] { display: none !important; }

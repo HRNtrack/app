@@ -67,6 +67,7 @@ export function updateAuthButtons(loggedIn, { onAccountPage = false } = {}) {
     // Indice pour la prochaine page (lu par assets/theme.js avant l'affichage)
     try { localStorage.setItem('HRN_AUTH', loggedIn ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
     document.documentElement.dataset.auth = loggedIn ? 'in' : 'out';
+    applyDismissed(loggedIn && auth.currentUser ? auth.currentUser.uid : null);
     if (btn) {
         btn.classList.toggle('logged-in', loggedIn);
         btn.onclick = loggedIn ? goToAccount : () => window.toggleAuthModal();
@@ -76,6 +77,31 @@ export function updateAuthButtons(loggedIn, { onAccountPage = false } = {}) {
         btnMob.onclick = loggedIn ? goToAccount : () => { window.toggleAuthModal(); window.toggleMobileMenu(); };
     }
 }
+
+// ---------------------------------------------------------------- annonces fermables
+// <div class="announcement-box" data-dismiss-id="cotes" hidden> … <button data-dismiss>✕</button></div>
+// L'annonce reste cachée tant que le compte n'est pas connu (pas d'apparition-disparition), puis s'affiche
+// seulement si ce compte ne l'a pas déjà fermée. La croix est mémorisée par compte (localStorage HRN_DISMISSED_<uid>).
+let dismissUid = null;
+const dismissKey = (uid) => 'HRN_DISMISSED_' + uid;
+function dismissedFor(uid) {
+    try { return new Set(JSON.parse(localStorage.getItem(dismissKey(uid)) || '[]')); } catch (e) { return new Set(); }
+}
+export function applyDismissed(uid) {
+    dismissUid = uid;
+    const closed = uid ? dismissedFor(uid) : null;
+    document.querySelectorAll('[data-dismiss-id]').forEach(el => { el.hidden = !uid || closed.has(el.dataset.dismissId); });
+}
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dismiss]');
+    const box = btn && btn.closest('[data-dismiss-id]');
+    if (!box) return;
+    box.hidden = true;
+    if (!dismissUid) return;
+    const closed = dismissedFor(dismissUid);
+    closed.add(box.dataset.dismissId);
+    try { localStorage.setItem(dismissKey(dismissUid), JSON.stringify([...closed])); } catch (err) { /* stockage indisponible */ }
+});
 
 /** Affiche « Connexion » ou « Mon compte » selon l'état de connexion. `t` = dictionnaire de la langue courante. */
 export function updateAuthLabel(t) {

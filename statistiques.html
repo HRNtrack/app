@@ -457,7 +457,7 @@
 
     <div id="main-container" class="container">
         
-        <div id="share-info-bubble" class="announcement-box">
+        <div id="share-info-bubble" class="announcement-box" data-dismiss-id="share" hidden>
             <div class="announcement-icon">📣</div>
             <div class="announcement-content">
                 <span class="announcement-title" data-t="shareTitle">Nouveau : Partage Public !</span>
@@ -465,7 +465,7 @@
                     Partagez votre collection avec vos amis via un lien public unique généré automatiquement ci-dessous.
                 </span>
             </div>
-            <button class="btn-close-banner" onclick="this.parentElement.style.display='none'">✕</button>
+            <button type="button" class="btn-close-banner" data-dismiss aria-label="Fermer">✕</button>
         </div>
         
         <div class="action-header">

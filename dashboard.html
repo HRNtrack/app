@@ -377,13 +377,13 @@
     </div>
 
     <div id="main-container" class="container">
-        <div class="announcement-box">
+        <div class="announcement-box" data-dismiss-id="cotes" hidden>
             <div class="announcement-icon">📣</div>
             <div class="announcement-content">
                 <span class="announcement-title" data-t="announcementTitle">Nouveauté : Suivi des Cotes !</span>
                 <span data-t="announcementMsg">Comparez désormais la cote moyenne avec votre prix d'achat. <br><strong>Important :</strong> Veuillez bien sélectionner la devise (EUR/USD/CAD) de vos achats pour des calculs précis.</span>
             </div>
-            <button class="btn-close-banner" onclick="this.parentElement.style.display='none'">✕</button>
+            <button type="button" class="btn-close-banner" data-dismiss aria-label="Fermer">✕</button>
         </div>
 
         <!-- RÉSUMÉ DE LA COLLECTION (mêmes calculs que la page Statistiques) -->
