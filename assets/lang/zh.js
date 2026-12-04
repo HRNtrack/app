@@ -229,7 +229,7 @@ export default {
             legalLi2: "<strong>收藏与资料：</strong>你拥有或寻找的手办、数量，以及你填写的购买价格和日期，还有你的昵称和头像。这些数据保存在 Google Firebase Firestore 中。",
             legalLi3: "<strong>分享链接：</strong>任何拥有你链接的人都能看到你的昵称、头像，以及你拥有或寻找的手办和数量。你的购买价格和日期、品相、备注和访问日期保持私密。建议选择不会暴露身份的昵称。你可以随时在「我的账户」中把收藏设为<strong>私密</strong>：链接将不再显示任何内容。",
             legalLi9: "<strong>交换墙（可选）：</strong>如果你在「我的账户」中开启，参与交换的已登录会员可以看到你的昵称、头像、重复款、心愿单和你填写的联系方式。你可以随时关闭。",
-            legalLi10: "<strong>新品提醒（可选）：</strong>如果你开启提醒（新品页面），你的浏览器会获得一个由 Google Firebase Cloud Messaging 管理的通知标识，与你的账户无关，仅用于通知你新手办上架。可随时在同一页面或浏览器设置中关闭。",
+            legalLi10: "<strong>新品提醒（可选）：</strong>如果你开启提醒（新品页面），你的浏览器会获得一个由 Google Firebase Cloud Messaging 管理的通知标识，与你的账户无关，仅用于通知你新手办上架。可随时在同一页面或浏览器设置中关闭。", legalLi11: "<strong>社区动态：</strong>如果你的收藏是公开的，你添加的手办（已拥有或想要）会连同你的昵称和添加时间显示在首页，最多保留 60 天。私密收藏永远不会出现在这里；切换为私密或删除账户会清除你的动态。",
             legalLi4: "<strong>统计与行情：</strong>社区行情和网站统计以汇总方式从收藏数据中计算，不会公开任何个人数据。",
             legalLi5: "<strong>联系表单：</strong>你的名字、邮箱和留言通过 FormSubmit 服务（formsubmit.co）发送给我们，仅用于回复你，并在沟通期间保存。",
             legalLi6: "<strong>保存期限：</strong>你的数据在账户存在期间保存，删除账户后立即删除。",
@@ -350,6 +350,11 @@ export default {
             cta: "☕ 请我喝咖啡", later: "以后再说", close: "关闭",
             goalOf: "{m}目标", goalReached: "目标已达成，谢谢！💛",
             badge: "☕ 支持者", badgeTitle: "在 Ko-fi 上支持 HRNtrack"
+        },
+        feed: {
+            owned: "将 {f} 加入了收藏", wish: "正在寻找 {f}", someone: "一位收藏家", title: "社区实时动态",
+            desc: "收藏家们最新加入的手办（仅限公开收藏）。", more: "查看更多",
+            empty: "暂无动态：添加一个手办来开启动态吧！", see: "查看 {p} 的收藏"
         }
     }
 };

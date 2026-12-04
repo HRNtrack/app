@@ -405,6 +405,27 @@
         }
 
         /* --- SOCIAL SECTION --- */
+        /* Fil de la communauté */
+        .feed-section { max-width: 900px; margin: 6rem auto 0; padding: 0 1.5rem; }
+        .feed-title { font-size: 2rem; font-weight: 700; margin: 0 0 0.6rem; text-align: center; }
+        .feed-title::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--color-green); margin-right: 12px; vertical-align: middle; animation: feed-pulse 2s ease-in-out infinite; }
+        @keyframes feed-pulse { 50% { opacity: 0.35; } }
+        @media (prefers-reduced-motion: reduce) { .feed-title::before { animation: none; } }
+        .feed-desc { text-align: center; color: var(--color-text-sub); font-size: 0.9rem; margin: 0 0 2rem; }
+        .feed-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); background: var(--card-bg); }
+        .feed-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--color-border); }
+        .feed-row:last-child { border-bottom: 0; }
+        .feed-photo img { width: 56px; height: 56px; object-fit: contain; display: block; background: var(--surface); }
+        .feed-txt { font-size: 0.88rem; line-height: 1.5; min-width: 0; }
+        .feed-who { font-weight: 700; color: var(--text-main); text-decoration: none; }
+        .feed-fig { font-weight: 600; color: var(--text-main); }
+        .feed-who:hover, .feed-fig:hover { text-decoration: underline; }
+        .feed-meta { display: block; font-size: 0.75rem; color: var(--color-text-sub); }
+        .feed-more { display: block; margin: 1.2rem auto 0; background: none; border: 1px solid var(--color-dark); color: var(--text-main); padding: 10px 26px; font: 600 0.78rem var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+        .feed-more:hover { background: var(--color-dark); color: var(--color-light); }
+        .feed-more[hidden], .feed-section[hidden] { display: none; }
+        @media (max-width: 600px) { .feed-section { margin-top: 4rem; } .feed-title { font-size: 1.5rem; } .feed-row { padding: 10px 12px; } .feed-photo img { width: 46px; height: 46px; } }
+
         .social-section {
             background: var(--color-sand);
             border-top: 1px solid var(--color-border);
@@ -858,6 +879,16 @@
         </div>
     </section>
 
+    <!-- Fil de la communauté (assets/feed.js) : rempli à l'approche, caché si vide ou indisponible -->
+    <section class="feed-section" id="community-feed" hidden aria-labelledby="feed-title">
+        <div class="feed-container">
+            <h2 class="feed-title" id="feed-title"></h2>
+            <p class="feed-desc" id="feed-desc"></p>
+            <ul class="feed-list" id="feed-list"></ul>
+            <button type="button" class="feed-more" id="feed-more" hidden></button>
+        </div>
+    </section>
+
     <section class="social-section">
         <div class="social-container">
             <h2 class="social-title" data-t="socialTitle">Rejoignez la communauté</h2>
@@ -950,6 +981,8 @@
     <script type="module">
         import { app, firebaseConfig } from './assets/firebase.js';
         import { withCommon, syncLangToggle } from './assets/i18n.js';
+        import { loadFeed, feedHtml, feedText } from './assets/feed.js';
+        import { figureSlugs, figureHref } from './assets/figure-url.js';
         import { monthGoal, goalHtml } from './assets/support.js';
         import { auth, setupAuthModal, updateAuthButtons, updateAuthLabel } from './assets/auth.js';
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
@@ -1100,6 +1133,37 @@
             } catch (e) { /* hors ligne ou bloqué : on garde le texte par défaut */ }
         }
         loadUserCount();
+
+        // --- FIL DE LA COMMUNAUTÉ : chargé quand la section approche de l'écran (aucun coût au chargement) ---
+        (function communityFeed() {
+            const box = document.getElementById('community-feed');
+            if (!box) return;
+            let shown = 10, started = false;
+            const catalog = new Map(baseData.map(b => [String(b.ID), b]));
+            let slugs = null;
+            const hrefOf = (id) => { slugs = slugs || figureSlugs(baseData); const s = slugs.get(String(id)); return s ? figureHref(s) : 'dashboard.html?focus=' + encodeURIComponent(id); };
+            async function draw() {
+                const lang = localStorage.getItem('HRN_LANG') || 'fr', t = feedText(lang);
+                let rows = [];
+                try { rows = await loadFeed(shown === 10 ? 30 : 60); } catch (e) { return; }   // règles pas encore publiées / hors ligne : section cachée
+                const html = feedHtml(rows.slice(0, shown), catalog, hrefOf, lang);
+                if (!html) return;
+                document.getElementById('feed-title').textContent = t.title;
+                document.getElementById('feed-desc').textContent = t.desc;
+                document.getElementById('feed-list').innerHTML = html;
+                const more = document.getElementById('feed-more');
+                more.textContent = t.more;
+                more.hidden = rows.length <= shown || shown >= 40;
+                box.hidden = false;
+            }
+            document.getElementById('feed-more').addEventListener('click', () => { shown = 40; draw(); });
+            const io = new IntersectionObserver((entries) => {
+                if (!entries.some(e => e.isIntersecting) || started) return;
+                started = true; io.disconnect(); draw();
+            }, { rootMargin: '600px 0px' });
+            // La section est cachée (hidden) : on observe la suivante, toujours visible
+            io.observe(document.querySelector('.social-section') || box);
+        })();
 
         // Objectif du mois (page admin → Options du site) dans « Soutenir le projet »
         monthGoal().then(g => { const el = document.getElementById('home-goal'); if (el && g) el.innerHTML = goalHtml(g); });

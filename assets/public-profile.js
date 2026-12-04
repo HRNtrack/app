@@ -6,6 +6,7 @@
 // Collection privée (profile.isPublic === false) : pas de fiche publique du tout.
 import { doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { cleanContacts } from './socials.js';
+import { postFeed, purgeMyFeed } from './feed.js';
 
 export const PUBLIC_COLLECTION = 'public_profiles';
 
@@ -70,8 +71,19 @@ export async function syncPublicProfile(db, uid, privateData) {
             data = snap.data();
         }
         const pub = publicProfileDoc(data);
-        if (pub) await setDoc(doc(db, PUBLIC_COLLECTION, uid), pub);
-        else await deleteDoc(doc(db, PUBLIC_COLLECTION, uid));
+        const ref = doc(db, PUBLIC_COLLECTION, uid);
+        if (pub) {
+            // Ancienne fiche : sert à repérer les figurines ajoutées pour le fil de la communauté (assets/feed.js)
+            let before = null;
+            try { const old = await getDoc(ref); if (old.exists()) before = old.data(); } catch (e) { /* pas d'ancienne fiche lisible */ }
+            if (samePublicProfile(before, pub)) return true;   // rien n'a changé : pas d'écriture
+            await setDoc(ref, pub);
+            postFeed(db, uid, before, pub);
+        } else {
+            // Collection privée : plus de fiche publique, et ses lignes du fil sont effacées
+            await deleteDoc(ref);
+            purgeMyFeed(db, uid);
+        }
         return true;
     } catch (e) {
         console.warn('Fiche publique non mise à jour :', e.code || e.message);
@@ -81,4 +93,5 @@ export async function syncPublicProfile(db, uid, privateData) {
 
 export async function deletePublicProfile(db, uid) {
     try { await deleteDoc(doc(db, PUBLIC_COLLECTION, uid)); } catch (e) { console.warn('Fiche publique non supprimée :', e.code || e.message); }
+    await purgeMyFeed(db, uid);   // suppression du compte : ses lignes du fil aussi
 }

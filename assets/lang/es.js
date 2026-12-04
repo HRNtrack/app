@@ -229,7 +229,7 @@ export default {
             legalLi2: "<strong>Colección y perfil:</strong> las figuras que tienes o buscas, las cantidades, el precio y la fecha de compra si los indicas, además de tu apodo y tu avatar. Estos datos se guardan en Google Firebase Firestore.",
             legalLi3: "<strong>Enlace para compartir:</strong> cualquiera que tenga tu enlace ve tu apodo, tu avatar y la lista de figuras que tienes o buscas, con las cantidades. Tus precios y fechas de compra, estados, notas y fechas de visita siguen siendo privados. Si lo prefieres, elige un apodo que no revele tu identidad. Puedes hacer tu colección <strong>privada</strong> en cualquier momento en Mi cuenta: el enlace ya no mostrará nada.",
             legalLi9: "<strong>Tablón de intercambios (opcional):</strong> si lo activas en Mi cuenta, los miembros conectados que participan ven tu apodo, tu avatar, tus repetidas, tu wishlist y el contacto que hayas indicado. Puedes desactivarlo en cualquier momento.",
-            legalLi10: "<strong>Alertas de novedades (opcionales):</strong> si las activas (página Novedades), tu navegador recibe un identificador de notificación gestionado por Google Firebase Cloud Messaging, sin vínculo con tu cuenta. Solo sirve para avisarte de nuevas figuras. Desactívalas cuando quieras desde la misma página o los ajustes de tu navegador.",
+            legalLi10: "<strong>Alertas de novedades (opcionales):</strong> si las activas (página Novedades), tu navegador recibe un identificador de notificación gestionado por Google Firebase Cloud Messaging, sin vínculo con tu cuenta. Solo sirve para avisarte de nuevas figuras. Desactívalas cuando quieras desde la misma página o los ajustes de tu navegador.", legalLi11: "<strong>Muro de la comunidad:</strong> si tu colección es pública, las figuras que añades (que tienes o que buscas) aparecen en la portada con tu seudónimo y la hora, durante 60 días como máximo. Una colección privada nunca aparece, y pasar a privado o eliminar tu cuenta borra tus entradas.",
             legalLi4: "<strong>Estadísticas y valores:</strong> los valores de la comunidad y las estadísticas del sitio se calculan a partir de las colecciones de forma agregada. No se publica ningún dato individual.",
             legalLi5: "<strong>Formulario de contacto:</strong> tu nombre, tu email y tu mensaje nos llegan a través del servicio FormSubmit (formsubmit.co), solo para responderte. Se conservan mientras dure la conversación.",
             legalLi6: "<strong>Conservación:</strong> tus datos se conservan mientras exista tu cuenta y se borran en cuanto la eliminas.",
@@ -350,6 +350,11 @@ export default {
             cta: "☕ Invítame a un café", later: "Más tarde", close: "Cerrar",
             goalOf: "Objetivo de {m}", goalReached: "¡Objetivo alcanzado, gracias! 💛",
             badge: "☕ Apoyo", badgeTitle: "Apoya a HRNtrack en Ko-fi"
+        },
+        feed: {
+            owned: "añadió {f} a su colección", wish: "busca {f}", someone: "Un coleccionista", title: "En directo de la comunidad",
+            desc: "Las últimas figuras añadidas por los coleccionistas (solo colecciones públicas).", more: "Ver más",
+            empty: "Aún no hay nada: ¡añade una figura para arrancar el muro!", see: "Ver la colección de {p}"
         }
     }
 };
