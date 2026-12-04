@@ -7,12 +7,12 @@
     <script src="assets/theme.js"></script>
     <script src="assets/transitions.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Les dernières figurines Hirono POP MART et le calendrier des prochaines sorties, à ajouter à ta collection en un clic.">
+    <meta name="description" content="Nouvelles figurines Hirono : Between Places (21 figurines, 3 secrètes : série, Mini Bag et Scented Sachet). Toutes les sorties POP MART récentes et le calendrier à venir, à ajouter à ta collection en un clic.">
     <link rel="canonical" href="https://www.hrntrack.app/nouveautes.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="HRNtrack">
     <meta property="og:title" content="Nouvelles figurines Hirono et sorties à venir – HRNtrack">
-    <meta property="og:description" content="Les dernières figurines Hirono POP MART et le calendrier des prochaines sorties, à ajouter à ta collection en un clic.">
+    <meta property="og:description" content="Nouvelles figurines Hirono : Between Places (21 figurines, 3 secrètes : série, Mini Bag et Scented Sachet). Toutes les sorties POP MART récentes et le calendrier à venir, à ajouter à ta collection en un clic.">
     <meta property="og:url" content="https://www.hrntrack.app/nouveautes.html">
     <meta property="og:image" content="https://www.hrntrack.app/assets/img/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -320,7 +320,7 @@
         import { withCommon, syncLangToggle } from './assets/i18n.js';
         import { recordVisit } from './assets/activity.js';
         import { syncPublicProfile } from './assets/public-profile.js';
-        import { baseData } from './data.js?v=2026-11-27-1';
+        import { baseData } from './data.js?v=2026-12-04-1';
         import { pushStatus, enablePush, disablePush } from './assets/push.js';
         import { UPCOMING } from './assets/upcoming.js';
         import { figureSlugs, figureHref } from './assets/figure-url.js';
@@ -343,15 +343,19 @@
         // ================================================================
         const NEW_SECTIONS = [
             {
-                title: { fr: "Série Harry Potter", en: "Harry Potter Series" },
+                title: { fr: "Série Between Places", en: "Between Places Series" },
                 tag: { fr: "NOUVEAU", en: "NEW" },
-                ids: ["HPO-RUB", "HPO-SEV", "HPO-ALB", "HPO-TSH", "HPO-LUN", "HPO-SIR", "HPO-LORD",
-                      "HPO-QUID", "HPO-RON", "HPO-HED", "HPO-DOB", "HPO-DRA", "HPO-MAND", "HPO-HPSE"]
+                ids: ["BETP-AUS", "BETP-WIN", "BETP-BLT", "BETP-DEE", "BETP-VER", "BETP-PEA", "BETP-STI"]
             },
             {
-                title: { fr: "Éditions Spéciales", en: "Special Editions" },
+                title: { fr: "Between Places Mini Bag", en: "Between Places Mini Bag" },
                 tag: { fr: "NOUVEAU", en: "NEW" },
-                ids: ["SPE-UVWS", "SPE-UVWL", "SPE-SNOFI", "SPE-KOCF"]
+                ids: ["BEMB-VER", "BEMB-WIN", "BEMB-DEE", "BEMB-BLT", "BEMB-AUS", "BEMB-PEA", "BEMB-STI"]
+            },
+            {
+                title: { fr: "Between Places Scented Sachet", en: "Between Places Scented Sachet" },
+                tag: { fr: "NOUVEAU", en: "NEW" },
+                ids: ["BESS-WIN", "BESS-DEE", "BESS-PEA", "BESS-AUS", "BESS-BLT", "BESS-VER", "BESS-STI"]
             }
         ];
 

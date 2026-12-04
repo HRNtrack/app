@@ -352,6 +352,28 @@
         { "ID": "SPE-SNOFI", "Name": "Snowman Figurine", "Serie": "Special Edition", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/SPE-SNOFI.webp" },
         { "ID": "SPE-KOCF", "Name": "Kodak Click Figure", "Serie": "Special Edition", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/SPE-KOCF.webp" },
 
+        // --- Mise à jour du 04/12/2026 : Between Places (série, Mini Bag, Scented Sachet) ---
+        { "ID": "BETP-AUS", "Name": "Auspice", "Serie": "Between Places", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BETP-AUS.webp" },
+        { "ID": "BETP-WIN", "Name": "Windborne", "Serie": "Between Places", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BETP-WIN.webp" },
+        { "ID": "BETP-BLT", "Name": "Black Tent", "Serie": "Between Places", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BETP-BLT.webp" },
+        { "ID": "BETP-DEE", "Name": "Deep Winter", "Serie": "Between Places", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BETP-DEE.webp" },
+        { "ID": "BETP-VER", "Name": "Verge", "Serie": "Between Places", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BETP-VER.webp" },
+        { "ID": "BETP-PEA", "Name": "Pearl", "Serie": "Between Places", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BETP-PEA.webp" },
+        { "ID": "BETP-STI", "Name": "The Still", "Serie": "Between Places", "Secret Rare": "Yes", "Status": "No status", "Image": "https://hrntrack.app/image/BETP-STI.webp" },
+        { "ID": "BEMB-VER", "Name": "Verge", "Serie": "Between Places Mini Bag", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BEMB-VER.webp" },
+        { "ID": "BEMB-WIN", "Name": "Windborne", "Serie": "Between Places Mini Bag", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BEMB-WIN.webp" },
+        { "ID": "BEMB-DEE", "Name": "Deep Winter", "Serie": "Between Places Mini Bag", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BEMB-DEE.webp" },
+        { "ID": "BEMB-BLT", "Name": "Black Tent", "Serie": "Between Places Mini Bag", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BEMB-BLT.webp" },
+        { "ID": "BEMB-AUS", "Name": "Auspice", "Serie": "Between Places Mini Bag", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BEMB-AUS.webp" },
+        { "ID": "BEMB-PEA", "Name": "Pearl", "Serie": "Between Places Mini Bag", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BEMB-PEA.webp" },
+        { "ID": "BEMB-STI", "Name": "The Still", "Serie": "Between Places Mini Bag", "Secret Rare": "Yes", "Status": "No status", "Image": "https://hrntrack.app/image/BEMB-STI.webp" },
+        { "ID": "BESS-WIN", "Name": "Windborne", "Serie": "Between Places Scented Sachet", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-WIN.webp" },
+        { "ID": "BESS-DEE", "Name": "Deep Winter", "Serie": "Between Places Scented Sachet", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-DEE.webp" },
+        { "ID": "BESS-PEA", "Name": "Pearl", "Serie": "Between Places Scented Sachet", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-PEA.webp" },
+        { "ID": "BESS-AUS", "Name": "Auspice", "Serie": "Between Places Scented Sachet", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-AUS.webp" },
+        { "ID": "BESS-BLT", "Name": "Black Tent", "Serie": "Between Places Scented Sachet", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-BLT.webp" },
+        { "ID": "BESS-VER", "Name": "Verge", "Serie": "Between Places Scented Sachet", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-VER.webp" },
+        { "ID": "BESS-STI", "Name": "The Still", "Serie": "Between Places Scented Sachet", "Secret Rare": "Yes", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-STI.webp" }
 ]
 
 // ================================================================
@@ -386,4 +408,7 @@ export const seriesBadges = {
     "After Dark Magnet": "🌃",
     "After Dark Pendant": "🔮",
     "Harry Potter": "⚡",
+    "Between Places": "🏕️",
+    "Between Places Mini Bag": "👝",
+    "Between Places Scented Sachet": "🌿",
 };
