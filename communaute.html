@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="preload" href="assets/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css">
 
-    <link rel="stylesheet" href="assets/common.css">
+    <link rel="stylesheet" href="assets/common.css?v=2026-12-04-3">
 
     <style>
 
@@ -163,12 +163,6 @@
         .state-box[hidden] { display: none; }
         .spinner { width: 32px; height: 32px; margin: 0 auto 14px; border: 3px solid var(--color-border); border-top-color: var(--color-green); border-radius: 50%; animation: spin 0.9s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        .community-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 40px; }
-        .community-card { display: block; background: var(--surface); border: 1px solid var(--color-border); padding: 20px 22px; text-decoration: none; color: var(--text-main); transition: border-color 0.2s, transform 0.2s; }
-        .community-card:hover { border-color: var(--color-dark); transform: translateY(-2px); }
-        .community-card strong { display: block; font-size: 1rem; margin-bottom: 6px; }
-        .community-card span { display: block; font-size: 0.84rem; color: var(--text-sub); line-height: 1.5; }
-        .community-card em { display: inline-block; margin-top: 12px; font: 600 0.74rem var(--font-sans); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; }
         @media (max-width: 600px) { .container { margin-top: 24px; } .page-title { font-size: 1.45rem; } }
     </style>
 </head>
@@ -177,10 +171,10 @@
     <script src="assets/header.js" data-active="communaute"></script>
 
     <main class="container" id="main">
-        <nav class="community-tabs" aria-label="Communauté">
-            <a href="communaute.html" aria-current="page"><span data-t="tabFeed">Le fil</span></a>
-            <a href="echanges.html"><span data-t="navTrade">Échanges</span></a>
-            <a href="marche.html"><span data-t="navMarket">Marché</span></a>
+        <nav class="community-nav" aria-label="Communauté">
+            <a href="communaute.html" aria-current="page"><span class="cn-ico" aria-hidden="true">💬</span><span class="cn-txt"><strong data-t="tabFeed">Le fil</strong><small data-t="tabFeedSub">Les derniers ajouts</small></span></a>
+            <a href="echanges.html"><span class="cn-ico" aria-hidden="true">🔁</span><span class="cn-txt"><strong data-t="navTrade">Échanges</strong><small data-t="tabTradeSub">Trouver un échange</small></span></a>
+            <a href="marche.html"><span class="cn-ico" aria-hidden="true">📈</span><span class="cn-txt"><strong data-t="navMarket">Marché</strong><small data-t="tabMarketSub">Les cotes des figurines</small></span></a>
         </nav>
         <div class="page-head">
             <p class="page-kicker" data-t="kicker">Communauté</p>
@@ -197,11 +191,6 @@
         <div id="state" class="state-box"><div class="spinner"></div><span data-t="loading">Chargement du fil…</span></div>
         <ul class="feed-list" id="feed-list" hidden aria-live="polite"></ul>
         <button type="button" class="feed-more" id="feed-more" hidden data-t="more">Voir plus</button>
-
-        <section class="community-cards" aria-label="Aller plus loin">
-            <a class="community-card" href="echanges.html"><strong data-t="cardTradeTitle">🔁 Bourse aux échanges</strong><span data-t="cardTradeText">Trouve les collectionneurs qui ont en double les figurines de ta wishlist.</span><em data-t="cardOpen">Ouvrir →</em></a>
-            <a class="community-card" href="marche.html"><strong data-t="cardMarketTitle">📈 Marché</strong><span data-t="cardMarketText">Les cotes de toutes les figurines, les plus fortes hausses et les plus rares.</span><em data-t="cardOpen2">Ouvrir →</em></a>
-        </section>
     </main>
 
     <!-- MODAL D'AUTHENTIFICATION -->
@@ -286,7 +275,7 @@
             if (state.error) { box.hidden = false; box.textContent = t('errLoad'); list.hidden = true; more.hidden = true; return; }
             if (!state.rows) return;
             const rows = state.rows.filter(r => state.filter === 'all' || r.s === state.filter);
-            const html = feedHtml(rows.slice(0, state.shown), catalog, hrefOf, currentLang);
+            const html = feedHtml(rows.slice(0, state.shown), catalog, hrefOf, currentLang, Date.now(), { days: true });
             if (!html) { box.hidden = false; box.textContent = t(state.rows.length ? 'emptyFilter' : 'empty'); list.hidden = true; more.hidden = true; return; }
             box.hidden = true;
             list.innerHTML = html;

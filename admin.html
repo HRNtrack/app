@@ -24,7 +24,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 
-    <link rel="stylesheet" href="assets/common.css">
+    <link rel="stylesheet" href="assets/common.css?v=2026-12-04-3">
     <style>
         :root {
             --color-dark: #1A1A1A;
@@ -339,6 +339,8 @@
         .feed-admin-refresh { padding: 7px 14px; font-size: 0.7rem; }
         .feed-admin-link { font-size: 0.7rem; font-weight: 600; text-transform: none; letter-spacing: 0; margin-left: 8px; color: var(--text-sub); }
         .feed-admin .feed-list { max-height: 520px; overflow-y: auto; border: 0; }
+        .feed-admin .feed-row { grid-template-columns: 40px minmax(0, 1fr) 72px auto; }
+        .feed-admin .feed-row:hover { transform: none; }
         .feed-del { background: none; border: 1px solid var(--color-border); color: var(--text-sub); font: 600 0.68rem var(--font-sans); padding: 6px 10px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0; }
         .feed-del:hover { border-color: var(--color-red); color: var(--color-red); }
         .opt-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }

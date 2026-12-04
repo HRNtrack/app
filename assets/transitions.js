@@ -10,7 +10,7 @@
     var css = document.createElement('style');
     css.textContent = '@view-transition { navigation: auto; }' +
         '@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }' +
-        '.top-nav { view-transition-name: top-nav; } .community-tabs { view-transition-name: community-tabs; }' +
+        '.top-nav { view-transition-name: top-nav; } .community-nav { view-transition-name: community-nav; }' +
         '::view-transition-group(fig-photo) { animation-duration: 0.35s; animation-timing-function: cubic-bezier(.2,.7,.2,1); }';
     document.head.appendChild(css);
 

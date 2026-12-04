@@ -2,7 +2,7 @@
 // Structure : common (toutes les pages), pages (par nom de fichier), modules (textes de scripts de page).
 export default {
     common: {
-        navHome: "首页", navCollection: "收藏", navStats: "统计", navTrade: "交换", navMarket: "行情", navCommunity: "社区", tabFeed: "动态",
+        navHome: "首页", navCollection: "收藏", navStats: "统计", navTrade: "交换", navMarket: "行情", navCommunity: "社区", tabFeed: "动态", tabFeedSub: "最新加入", tabTradeSub: "寻找交换", tabMarketSub: "手办行情",
         searchOpen: "🔎 搜索手办", navDonors: "捐赠", navContact: "联系", navSupport: "请喝咖啡", navReleases: "网站更新", skipLink: "跳到主要内容",
         authLogin: "登录", authAccount: "我的账户", authDesc: "把你的收藏保存到云端。",
         btnLogin: "登录", btnRegister: "创建账户（邮箱）", btnCancel: "取消", btnGoogle: "使用 Google 继续", btnForgot: "忘记密码？",
@@ -371,6 +371,7 @@ export default {
             badge: "☕ 支持者", badgeTitle: "在 Ko-fi 上支持 HRNtrack"
         },
         feed: {
+            verbOwned: "加入了收藏", verbWish: "正在寻找", tagOwned: "✓ 收藏", tagWish: "♥ 心愿单",
             owned: "将 {f} 加入了收藏", wish: "正在寻找 {f}", someone: "一位收藏家", title: "社区实时动态",
             desc: "收藏家们最新加入的手办（仅限公开收藏）。", more: "查看更多",
             empty: "暂无动态：添加一个手办来开启动态吧！", see: "查看 {p} 的收藏"

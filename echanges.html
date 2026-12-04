@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="preload" href="assets/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css">
 
-    <link rel="stylesheet" href="assets/common.css">
+    <link rel="stylesheet" href="assets/common.css?v=2026-12-04-3">
 
     <style>
 
@@ -225,10 +225,10 @@
     <script src="assets/header.js" data-active="echanges"></script>
 
     <main class="container">
-        <nav class="community-tabs" aria-label="Communauté">
-            <a href="communaute.html"><span data-t="tabFeed">Le fil</span></a>
-            <a href="echanges.html" aria-current="page"><span data-t="navTrade">Échanges</span></a>
-            <a href="marche.html"><span data-t="navMarket">Marché</span></a>
+        <nav class="community-nav" aria-label="Communauté">
+            <a href="communaute.html"><span class="cn-ico" aria-hidden="true">💬</span><span class="cn-txt"><strong data-t="tabFeed">Le fil</strong><small data-t="tabFeedSub">Les derniers ajouts</small></span></a>
+            <a href="echanges.html" aria-current="page"><span class="cn-ico" aria-hidden="true">🔁</span><span class="cn-txt"><strong data-t="navTrade">Échanges</strong><small data-t="tabTradeSub">Trouver un échange</small></span></a>
+            <a href="marche.html"><span class="cn-ico" aria-hidden="true">📈</span><span class="cn-txt"><strong data-t="navMarket">Marché</strong><small data-t="tabMarketSub">Les cotes des figurines</small></span></a>
         </nav>
         <div class="page-head">
             <p class="page-kicker" data-t="kicker">Communauté</p>

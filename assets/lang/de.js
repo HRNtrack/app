@@ -2,7 +2,7 @@
 // Structure : common (toutes les pages), pages (par nom de fichier), modules (textes de scripts de page).
 export default {
     common: {
-        navHome: "Startseite", navCollection: "Sammlung", navStats: "Statistiken", navTrade: "Tauschbörse", navMarket: "Markt", navCommunity: "Community", tabFeed: "Feed",
+        navHome: "Startseite", navCollection: "Sammlung", navStats: "Statistiken", navTrade: "Tauschbörse", navMarket: "Markt", navCommunity: "Community", tabFeed: "Feed", tabFeedSub: "Die neuesten Zugänge", tabTradeSub: "Einen Tausch finden", tabMarketSub: "Die Figurenpreise",
         searchOpen: "🔎 Figur suchen", navDonors: "Spenden", navContact: "Kontakt", navSupport: "Ein Kaffee", navReleases: "Neues auf der Seite", skipLink: "Zum Inhalt springen",
         authLogin: "Anmelden", authAccount: "Mein Konto", authDesc: "Speichere deine Sammlung in der Cloud.",
         btnLogin: "Anmelden", btnRegister: "Konto erstellen (E-Mail)", btnCancel: "Abbrechen", btnGoogle: "Weiter mit Google", btnForgot: "Passwort vergessen?",
@@ -371,6 +371,7 @@ export default {
             badge: "☕ Unterstützer", badgeTitle: "Unterstützt HRNtrack auf Ko-fi"
         },
         feed: {
+            verbOwned: "hat zur Sammlung hinzugefügt", verbWish: "sucht", tagOwned: "✓ Sammlung", tagWish: "♥ Wunschliste",
             owned: "hat {f} zur Sammlung hinzugefügt", wish: "sucht {f}", someone: "Ein Sammler", title: "Live aus der Community",
             desc: "Die zuletzt hinzugefügten Figuren der Sammler (nur öffentliche Sammlungen).", more: "Mehr anzeigen",
             empty: "Noch nichts da: Füge eine Figur hinzu, um den Feed zu starten!", see: "Sammlung von {p} ansehen"

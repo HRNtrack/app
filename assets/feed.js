@@ -78,9 +78,11 @@ export async function loadFeed(limit = 30) {
 // ---------------------------------------------------------------- affichage
 const TEXT = {
     fr: { owned: 'a ajouté {f} à sa collection', wish: 'cherche {f}', someone: 'Un collectionneur', title: 'En direct de la communauté',
-          desc: 'Les dernières figurines ajoutées par les collectionneurs (collections publiques seulement).', more: 'Voir plus', empty: 'Rien pour l\'instant : ajoutez une figurine pour lancer le fil !', see: 'Voir la collection de {p}' },
+          desc: 'Les dernières figurines ajoutées par les collectionneurs (collections publiques seulement).', more: 'Voir plus', empty: 'Rien pour l\'instant : ajoutez une figurine pour lancer le fil !', see: 'Voir la collection de {p}',
+          verbOwned: 'a ajouté à sa collection', verbWish: 'cherche', tagOwned: '✓ Collection', tagWish: '♥ Wishlist' },
     en: { owned: 'added {f} to their collection', wish: 'is looking for {f}', someone: 'A collector', title: 'Live from the community',
-          desc: 'The latest figures added by collectors (public collections only).', more: 'See more', empty: 'Nothing yet: add a figure to get the feed going!', see: 'See {p}\'s collection' }
+          desc: 'The latest figures added by collectors (public collections only).', more: 'See more', empty: 'Nothing yet: add a figure to get the feed going!', see: 'See {p}\'s collection',
+          verbOwned: 'added to their collection', verbWish: 'is looking for', tagOwned: '✓ Collection', tagWish: '♥ Wishlist' }
 };
 const LOCALES = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', de: 'de-DE', zh: 'zh-CN' };
 export function feedText(l) {
@@ -105,18 +107,40 @@ function ago(iso, l, now = Date.now()) {
  * Lignes du fil en HTML. catalog : Map ID → figurine (data.js) ; hrefOf(ID) → adresse de la fiche figurine.
  * Les noms et photos viennent toujours du catalogue (jamais du document), le pseudo est échappé.
  */
-export function feedHtml(rows, catalog, hrefOf, l, now = Date.now()) {
+export function feedHtml(rows, catalog, hrefOf, l, now = Date.now(), opts = {}) {
     const t = feedText(l);
+    let lastDay = '';
     return rows.map(r => {
         const b = catalog.get(r.ID);
         if (!b || (r.s !== 'owned' && r.s !== 'wish') || !/^[A-Za-z0-9_-]{6,128}$/.test(r.uid)) return '';
-        const who = r.pseudo || t.someone;
-        const fig = `<a class="feed-fig" href="${esc(hrefOf(r.ID))}">${esc(b.Name)}</a>`;
-        const action = esc(t[r.s]).replace(esc('{f}'), fig);
-        return `<li class="feed-row">
-            <a class="feed-photo" href="${esc(hrefOf(r.ID))}" tabindex="-1" aria-hidden="true"><img src="${esc(b.Image)}" alt="" width="56" height="56" loading="lazy" decoding="async"></a>
-            <div class="feed-txt"><a class="feed-who" href="share.html?uid=${encodeURIComponent(r.uid)}" title="${esc(t.see.replace('{p}', who))}">${esc(who)}</a> ${action}
-                <span class="feed-meta">${r.s === 'owned' ? '✓' : '♥'} ${esc(b.Serie)} · <time datetime="${esc(r.t)}">${esc(ago(r.t, l, now))}</time></span></div>
+        const who = r.pseudo || t.someone, href = esc(hrefOf(r.ID)), share = 'share.html?uid=' + encodeURIComponent(r.uid);
+        let head = '';
+        if (opts.days) {
+            const d = dayLabel(r.t, l, now);
+            if (d && d !== lastDay) { lastDay = d; head = `<li class="feed-day">${esc(d)}</li>`; }
+        }
+        return head + `<li class="feed-row feed-${r.s}">
+            <a class="feed-avatar" href="${share}" style="--h:${hue(who)}" tabindex="-1" aria-hidden="true">${esc(initial(who))}</a>
+            <div class="feed-txt">
+                <p class="feed-line"><a class="feed-who" href="${share}" title="${esc(t.see.replace('{p}', who))}">${esc(who)}</a> ${esc(r.s === 'owned' ? t.verbOwned : t.verbWish)}</p>
+                <a class="feed-fig" href="${href}">${esc(b.Name)}</a>
+                <p class="feed-meta"><span class="feed-tag">${esc(r.s === 'owned' ? t.tagOwned : t.tagWish)}</span><span>${esc(b.Serie)}</span><time datetime="${esc(r.t)}">${esc(ago(r.t, l, now))}</time></p>
+            </div>
+            <a class="feed-photo" href="${href}" tabindex="-1" aria-hidden="true"><img src="${esc(b.Image)}" alt="" width="72" height="72" loading="lazy" decoding="async"></a>
         </li>`;
     }).join('');
+}
+
+// Pastille : initiale du pseudo, teinte stable tirée du pseudo
+const initial = (s) => ([...String(s).trim()][0] || '?').toUpperCase();
+function hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) % 360; return h; }
+// « Aujourd'hui », « Hier », puis « Mardi 2 décembre »
+function dayLabel(iso, l, now) {
+    const d = new Date(iso); if (!Number.isFinite(d.getTime())) return '';
+    const loc = LOCALES[l] || 'fr-FR', a = new Date(now); a.setHours(0, 0, 0, 0);
+    const b = new Date(d); b.setHours(0, 0, 0, 0);
+    const diff = Math.round((b - a) / 86400000);
+    const txt = diff >= -1 && diff <= 0 ? new Intl.RelativeTimeFormat(loc, { numeric: 'auto' }).format(diff, 'day')
+        : d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
+    return txt.charAt(0).toLocaleUpperCase(loc) + txt.slice(1);
 }

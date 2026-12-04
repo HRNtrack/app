@@ -2,7 +2,7 @@
 // Structure : common (toutes les pages), pages (par nom de fichier), modules (textes de scripts de page).
 export default {
     common: {
-        navHome: "Inicio", navCollection: "Colección", navStats: "Estadísticas", navTrade: "Intercambios", navMarket: "Mercado", navCommunity: "Comunidad", tabFeed: "El muro",
+        navHome: "Inicio", navCollection: "Colección", navStats: "Estadísticas", navTrade: "Intercambios", navMarket: "Mercado", navCommunity: "Comunidad", tabFeed: "El muro", tabFeedSub: "Las últimas novedades", tabTradeSub: "Encontrar un intercambio", tabMarketSub: "Los precios de las figuras",
         searchOpen: "🔎 Buscar una figura", navDonors: "Donaciones", navContact: "Contacto", navSupport: "Un café", navReleases: "Novedades del sitio", skipLink: "Ir al contenido",
         authLogin: "Iniciar sesión", authAccount: "Mi cuenta", authDesc: "Guarda tu colección en la nube.",
         btnLogin: "Iniciar sesión", btnRegister: "Crear una cuenta (email)", btnCancel: "Cancelar", btnGoogle: "Continuar con Google", btnForgot: "¿Olvidaste tu contraseña?",
@@ -371,6 +371,7 @@ export default {
             badge: "☕ Apoyo", badgeTitle: "Apoya a HRNtrack en Ko-fi"
         },
         feed: {
+            verbOwned: "añadió a su colección", verbWish: "busca", tagOwned: "✓ Colección", tagWish: "♥ Wishlist",
             owned: "añadió {f} a su colección", wish: "busca {f}", someone: "Un coleccionista", title: "En directo de la comunidad",
             desc: "Las últimas figuras añadidas por los coleccionistas (solo colecciones públicas).", more: "Ver más",
             empty: "Aún no hay nada: ¡añade una figura para arrancar el muro!", see: "Ver la colección de {p}"
