@@ -277,14 +277,11 @@ button.lang-toggle {
     .nav-right { gap: 0.6rem; }
     .nav-center .nav-link { font-size: 0.76rem; letter-spacing: 0.05em; }
 }
-/* ☕ Un café (assets/header.js) : toujours visible ; sous 1 140 px il ne reste que la tasse */
-.nav-coffee { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+/* ☕ Un café (assets/header.js) : icône discrète dans la barre (style des boutons recherche / thème), bouton texte dans le menu mobile */
+.nav-coffee { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 .nav-coffee-cup { font-size: 1rem; line-height: 1; }
-.nav-coffee.active { background: var(--color-dark); color: var(--color-light); }
-@media (min-width: 993px) and (max-width: 1140px) {
-    .nav-right .nav-coffee { padding-left: 10px; padding-right: 10px; }
-    .nav-right .nav-coffee-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
+a.nav-coffee-icon { color: var(--text-main); text-decoration: none; }
+a.nav-coffee-icon.active { border-color: var(--color-dark); }
 
 /* --- APPLICATION INSTALLABLE (PWA) --- */
 .pwa-install[hidden] { display: none !important; }
@@ -413,7 +410,7 @@ dialog.gsearch { background: rgba(26, 26, 26, 0.6); backdrop-filter: blur(3px); 
 :root:lang(zh) body { font-family: 'Poppins', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; }
 
 /* --- SOUTIEN (assets/support.js) : carte aux paliers, objectif du mois, badge « Soutien » --- */
-.kofi-card { position: fixed; right: 20px; bottom: 20px; z-index: 900; width: min(360px, calc(100vw - 24px));
+.kofi-card { position: fixed; right: 20px; bottom: 20px; z-index: 1600; width: min(360px, calc(100vw - 24px));
     background: var(--surface); color: var(--text-main); border: 1px solid var(--color-border);
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16); padding: 18px 18px 16px; font-family: var(--font-sans);
     animation: kofi-in 0.35s cubic-bezier(.2, .8, .2, 1); }

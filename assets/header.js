@@ -30,7 +30,11 @@
             </select>`.replace('id="lang-select"', 'id="lang-select' + suffix + '"').replace('value="' + currentLang + '"', 'value="' + currentLang + '" selected');
 
     // ☕ Un café : mène à la page Donateurs (objectif du mois, mur des donateurs, bouton Ko-fi).
-    // Toujours visible ; sur les écrans moyens seule la tasse reste (voir common.css .nav-coffee).
+    // Barre du haut : petite icône discrète, comme la recherche et le thème. Menu mobile : bouton texte.
+    const coffeeIcon = `
+        <a href="donateurs.html" class="theme-toggle nav-coffee-icon${active === 'donateurs' ? ' active' : ''}"${active === 'donateurs' ? ' aria-current="page"' : ''} aria-label="Soutenir HRNtrack / Support HRNtrack" title="Un café ? ☕ / Buy me a coffee ☕">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z"></path><path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"></path><path d="M8 2.5c-.6.8-.6 1.7 0 2.5M12 2.5c-.6.8-.6 1.7 0 2.5"></path><path d="M3 21h14"></path></svg>
+        </a>`;
     const supportLink = `
         <a href="donateurs.html" class="btn-auth-trigger nav-coffee${active === 'donateurs' ? ' active' : ''}"${active === 'donateurs' ? ' aria-current="page"' : ''} style="text-decoration:none;">
             <span class="nav-coffee-cup" aria-hidden="true">☕</span><span class="nav-coffee-txt" data-t="navSupport">Un café</span>
@@ -74,7 +78,7 @@
         </div>
 
         <div class="nav-right">
-            ${supportLink}
+            ${coffeeIcon}
             ${searchButton}
             ${themeToggle}
             ${langToggle('')}

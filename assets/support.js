@@ -129,9 +129,12 @@ export function pickMoment(milestones, memory, now = Date.now()) {
     return { show: serie || count, fresh };
 }
 
+// Une seule carte par page : appelée au chargement ET après chaque enregistrement, elle ne doit jamais
+// s'afficher deux fois (deux appels rapprochés empilaient deux cartes ; fermer l'une révélait l'autre).
+let momentLock = false;
 export async function supportMoment(items, uid) {
     if (!uid || !items || !items.length || typeof document === 'undefined') return;
-    if (document.querySelector('.kofi-card')) return;
+    if (momentLock || document.querySelector('.kofi-card')) return;
     const KEY = 'HRN_KOFI_' + uid;
     let mem = {};
     try { mem = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return; }
@@ -139,12 +142,15 @@ export async function supportMoment(items, uid) {
     const { list } = milestonesOf(items);
     const pick = pickMoment(list, mem);
     if (!pick) return;
-    const c = await siteConfig();
+    // Paliers notés tout de suite (avant toute attente) : un second appel ne les voit plus comme nouveaux
     mem.seen = [...new Set([...(mem.seen || []), ...pick.fresh])];
-    // Option coupée dans l'admin, ou donateur : on note les paliers sans rien montrer
-    if (pick.silent || c.kofiMoments === false || (Array.isArray(c.supporters) && c.supporters.includes(uid))) { save(); return; }
+    if (pick.silent) { save(); return; }
+    momentLock = true;
     mem.last = Date.now();
     save();
+    const c = await siteConfig();
+    // Option coupée dans l'admin, ou donateur : rien à montrer
+    if (c.kofiMoments === false || (Array.isArray(c.supporters) && c.supporters.includes(uid))) return;
 
     const l = lang(), t = supportText(l);
     const title = pick.show.startsWith('s:') ? fill(t.seriesDone, { s: pick.show.slice(2) }) : fill(t.countDone, { n: pick.show.slice(1) });

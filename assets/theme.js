@@ -20,8 +20,8 @@
 
     function syncButtons(theme) {
         var label = theme === 'dark' ? 'Passer en mode clair / Switch to light mode' : 'Passer en mode sombre / Switch to dark mode';
-        // Le bouton de recherche partage la classe .theme-toggle (même style) : il garde son propre libellé
-        var buttons = document.querySelectorAll('.theme-toggle:not(.search-trigger)');
+        // Les boutons recherche et ☕ partagent la classe .theme-toggle (même style) : ils gardent leur propre libellé
+        var buttons = document.querySelectorAll('.theme-toggle:not(.search-trigger):not(.nav-coffee-icon)');
         for (var i = 0; i < buttons.length; i++) {
             buttons[i].setAttribute('aria-label', label);
             buttons[i].setAttribute('title', label);
