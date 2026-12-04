@@ -364,6 +364,11 @@
         .feature-card .specimen-image { object-fit: contain; padding: 6px; box-sizing: border-box; transition: transform 0.35s ease; }
         .feature-card:hover .herbarium-frame { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
         .feature-card:hover .specimen-image { transform: scale(1.04); }
+        /* Pictogrammes des fonctionnalités (à la place des figurines aléatoires) */
+        .feat-icon { display: grid; place-items: center; color: var(--text-main); background: var(--color-sand); }
+        .feat-icon svg { width: 34%; height: auto; transition: color 0.3s ease, transform 0.35s ease; }
+        .feature-card:hover .feat-icon { transform: none; }
+        .feature-card:hover .feat-icon svg { color: var(--color-green); transform: scale(1.08); }
         .feature-kicker {
             font-size: 0.7rem;
             font-weight: 700;
@@ -774,9 +779,9 @@
         <div class="features-grid">
             <a class="feature-card" href="dashboard.html">
                 <div class="herbarium-frame">
-                    <img id="feat-img-1" class="specimen-image" loading="lazy" decoding="async" alt="">
+                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M15.5 17l1.6 1.6 3-3.2"/></svg></div>
                     <div class="specimen-tag">
-                        <span id="feat-tag-1">COLLECTION</span>
+                        <span>COLLECTION</span>
                         <span class="tag-no">FIG-01</span>
                     </div>
                 </div>
@@ -788,9 +793,9 @@
 
             <a class="feature-card" href="statistiques.html">
                 <div class="herbarium-frame">
-                    <img id="feat-img-2" class="specimen-image" loading="lazy" decoding="async" alt="">
+                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 17v-4M11 17V9M16 17v-6M21 17V6" /><path d="M4 9l5-4 4 3 7-5"/></svg></div>
                     <div class="specimen-tag">
-                        <span id="feat-tag-2">STATS</span>
+                        <span>STATS</span>
                         <span class="tag-no">FIG-02</span>
                     </div>
                 </div>
@@ -802,9 +807,9 @@
 
             <a class="feature-card" href="communaute.html">
                 <div class="herbarium-frame">
-                    <img id="feat-img-3" class="specimen-image" loading="lazy" decoding="async" alt="">
+                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.6c2.8-.3 4.7 1.4 5.3 4.4"/></svg></div>
                     <div class="specimen-tag">
-                        <span id="feat-tag-3">TRADE</span>
+                        <span>COMMUNITY</span>
                         <span class="tag-no">FIG-03</span>
                     </div>
                 </div>
@@ -816,9 +821,9 @@
 
             <a class="feature-card" href="nouveautes.html">
                 <div class="herbarium-frame">
-                    <img id="feat-img-4" class="specimen-image" loading="lazy" decoding="async" alt="">
+                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg></div>
                     <div class="specimen-tag">
-                        <span id="feat-tag-4">NEW</span>
+                        <span>NEW</span>
                         <span class="tag-no">FIG-04</span>
                     </div>
                 </div>
@@ -830,9 +835,9 @@
 
             <a class="feature-card" href="statistiques.html">
                 <div class="herbarium-frame">
-                    <img id="feat-img-5" class="specimen-image" loading="lazy" decoding="async" alt="">
+                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></div>
                     <div class="specimen-tag">
-                        <span id="feat-tag-5">SHARE</span>
+                        <span>SHARE</span>
                         <span class="tag-no">FIG-05</span>
                     </div>
                 </div>
@@ -844,9 +849,9 @@
 
             <a class="feature-card" href="#" onclick="window.homeInstall(); return false;">
                 <div class="herbarium-frame">
-                    <img id="feat-img-6" class="specimen-image" loading="lazy" decoding="async" alt="">
+                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
                     <div class="specimen-tag">
-                        <span id="feat-tag-6">APP</span>
+                        <span>APP</span>
                         <span class="tag-no">FIG-06</span>
                     </div>
                 </div>
@@ -953,32 +958,7 @@
         import { monthGoal, goalHtml } from './assets/support.js';
         import { auth, setupAuthModal, updateAuthButtons, updateAuthLabel } from './assets/auth.js';
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { baseData } from './data.js?v=2026-12-04-2';
 
-        // --- CHARGEMENT ALÉATOIRE DES 3 FIGURINES POUR LES FEATURES ---
-        function initRandomFeatureImages() {
-            if (!baseData || baseData.length === 0) return;
-            
-            // Mélanger et prendre une figurine différente par carte
-            const count = document.querySelectorAll('.feature-card').length;
-            const shuffled = [...baseData].sort(() => 0.5 - Math.random());
-            const selected = shuffled.slice(0, count);
-
-            for (let i = 0; i < count; i++) {
-                const imgEl = document.getElementById(`feat-img-${i + 1}`);
-                const tagEl = document.getElementById(`feat-tag-${i + 1}`);
-                if (imgEl && selected[i]) {
-                    imgEl.src = selected[i].Image;
-                    imgEl.alt = selected[i].Name;
-                }
-                if (tagEl && selected[i]) {
-                    tagEl.innerText = selected[i].Name;
-                }
-                if (imgEl) imgEl.closest('.herbarium-frame').title = selected[i] ? selected[i].Name : '';
-            }
-        }
-
-        initRandomFeatureImages();
 
         window.homeInstall = () => {
             const canPrompt = document.querySelector('.pwa-install') && !document.querySelector('.pwa-install').hidden;
