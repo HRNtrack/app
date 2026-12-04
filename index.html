@@ -350,7 +350,7 @@
         .features-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 2rem;
+            gap: 1rem;
         }
 
         .feature-card {
@@ -360,15 +360,13 @@
             color: inherit;
             outline-offset: 4px;
         }
-        .feature-card .herbarium-frame { margin-bottom: 1.2rem; }
-        .feature-card .specimen-image { object-fit: contain; padding: 6px; box-sizing: border-box; transition: transform 0.35s ease; }
-        .feature-card:hover .herbarium-frame { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
-        .feature-card:hover .specimen-image { transform: scale(1.04); }
-        /* Pictogrammes des fonctionnalités (à la place des figurines aléatoires) */
-        .feat-icon { display: grid; place-items: center; color: var(--text-main); background: var(--color-sand); }
-        .feat-icon svg { width: 34%; height: auto; transition: color 0.3s ease, transform 0.35s ease; }
-        .feature-card:hover .feat-icon { transform: none; }
-        .feature-card:hover .feat-icon svg { color: var(--color-green); transform: scale(1.08); }
+        /* Carte compacte : pastille avec pictogramme à gauche, texte à droite */
+        .feature-card { display: grid; grid-template-columns: 52px 1fr; column-gap: 16px; align-content: start; padding: 20px; background: var(--card-bg); border: 1px solid var(--color-border); transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease; }
+        .feature-card > :not(.feat-icon) { grid-column: 2; }
+        .feature-card:hover { border-color: var(--color-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+        .feat-icon { grid-row: 1 / span 4; width: 52px; height: 52px; display: grid; place-items: center; color: var(--text-main); background: var(--color-sand); border: 1px solid var(--color-border); transition: color 0.25s ease, background 0.25s ease; }
+        .feat-icon svg { width: 26px; height: 26px; }
+        .feature-card:hover .feat-icon { color: var(--color-green); }
         .feature-kicker {
             font-size: 0.7rem;
             font-weight: 700;
@@ -378,20 +376,21 @@
         }
         .feature-card h3 {
             font-family: var(--font-sans);
-            font-size: 1.3rem;
+            font-size: 1.08rem;
             font-weight: 700;
-            margin: 0.4rem 0 0.6rem 0;
+            margin: 0.25rem 0 0.35rem 0;
             color: var(--color-dark);
         }
         .feature-card p {
             font-size: 0.88rem;
             color: var(--color-text-sub);
-            line-height: 1.65;
-            margin: 0 0 1rem;
+            line-height: 1.55;
+            margin: 0 0 0.8rem;
             font-weight: 400;
             flex: 1;
         }
         .feature-cta {
+            justify-self: start;
             align-self: flex-start;
             font-size: 0.76rem;
             font-weight: 700;
@@ -680,20 +679,12 @@
             }
             .features-grid {
                 grid-template-columns: 1fr;
-                gap: 1rem;
+                gap: 0.7rem;
             }
-            .feature-card {
-                display: grid;
-                grid-template-columns: 96px 1fr;
-                column-gap: 14px;
-                align-items: start;
-                padding-bottom: 1rem;
-                border-bottom: 1px solid var(--color-border);
-            }
-            .feature-card .herbarium-frame { grid-row: 1 / span 4; margin: 0; padding: 6px; }
-            .feature-card .herbarium-frame .specimen-tag { display: none; }
-            .feature-card .specimen-image { aspect-ratio: 1; }
-            .feature-card h3 { font-size: 1.05rem; margin: 0.2rem 0 0.3rem; }
+            .feature-card { grid-template-columns: 44px 1fr; column-gap: 14px; padding: 14px 16px; }
+            .feat-icon { width: 44px; height: 44px; }
+            .feat-icon svg { width: 22px; height: 22px; }
+            .feature-card h3 { font-size: 1rem; margin: 0.2rem 0 0.3rem; }
             .feature-card p { font-size: 0.82rem; margin-bottom: 0.6rem; }
             .feature-cta { justify-self: start; }
             .section-header-editorial {
@@ -714,7 +705,18 @@
                 padding: 2.5rem 1.5rem;
             }
         }
-    </style>
+            /* Téléphone : tuiles 2 par ligne, pictogramme + titre seulement (toute la tuile est le lien) */
+        @media (max-width: 600px) {
+            .features-section .features-grid { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+            .features-section .feature-card { grid-template-columns: 1fr; padding: 14px; row-gap: 0; }
+            .features-section .feature-card > :not(.feat-icon) { grid-column: 1; }
+            .features-section .feat-icon { grid-row: auto; width: 38px; height: 38px; margin-bottom: 10px; }
+            .features-section .feat-icon svg { width: 20px; height: 20px; }
+            .features-section .feature-card h3 { font-size: 0.9rem; line-height: 1.3; margin: 0.2rem 0 0; }
+            .features-section .feature-card p, .features-section .feature-cta { display: none; }
+            .features-section .feature-kicker { font-size: 0.62rem; letter-spacing: 0.1em; }
+        }
+</style>
 </head>
 <body>
     
@@ -778,13 +780,7 @@
 
         <div class="features-grid">
             <a class="feature-card" href="dashboard.html">
-                <div class="herbarium-frame">
-                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M15.5 17l1.6 1.6 3-3.2"/></svg></div>
-                    <div class="specimen-tag">
-                        <span>COLLECTION</span>
-                        <span class="tag-no">FIG-01</span>
-                    </div>
-                </div>
+                <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M15.5 17l1.6 1.6 3-3.2"/></svg></span>
                 <span class="feature-kicker">01 · <span data-t="f1Tag">Collection</span></span>
                 <h3 data-t="f1Title">Votre collection, série par série</h3>
                 <p data-t="f1Desc">Cochez vos figurines, votre wishlist et vos doublons. Recherche, filtres, et la cote de chaque figurine avec son évolution.</p>
@@ -792,13 +788,7 @@
             </a>
 
             <a class="feature-card" href="statistiques.html">
-                <div class="herbarium-frame">
-                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 17v-4M11 17V9M16 17v-6M21 17V6" /><path d="M4 9l5-4 4 3 7-5"/></svg></div>
-                    <div class="specimen-tag">
-                        <span>STATS</span>
-                        <span class="tag-no">FIG-02</span>
-                    </div>
-                </div>
+                <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 17v-4M11 17V9M16 17v-6M21 17V6" /><path d="M4 9l5-4 4 3 7-5"/></svg></span>
                 <span class="feature-kicker">02 · <span data-t="f2Tag">Statistiques</span></span>
                 <h3 data-t="f2Title">Valeur, rang et trophées</h3>
                 <p data-t="f2Desc">Valeur estimée de votre collection et son évolution sur 6 mois, rang de collectionneur, badges par série et prochains objectifs.</p>
@@ -806,13 +796,7 @@
             </a>
 
             <a class="feature-card" href="communaute.html">
-                <div class="herbarium-frame">
-                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.6c2.8-.3 4.7 1.4 5.3 4.4"/></svg></div>
-                    <div class="specimen-tag">
-                        <span>COMMUNITY</span>
-                        <span class="tag-no">FIG-03</span>
-                    </div>
-                </div>
+                <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.6c2.8-.3 4.7 1.4 5.3 4.4"/></svg></span>
                 <span class="feature-kicker">03 · <span data-t="f3Tag">Communauté</span></span>
                 <h3 data-t="f3Title">Le fil, les échanges et le marché</h3>
                 <p data-t="f3Desc">Suivez en direct les figurines ajoutées par les collectionneurs, trouvez qui échange vos doublons et consultez les cotes de chaque figurine.</p>
@@ -820,13 +804,7 @@
             </a>
 
             <a class="feature-card" href="nouveautes.html">
-                <div class="herbarium-frame">
-                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg></div>
-                    <div class="specimen-tag">
-                        <span>NEW</span>
-                        <span class="tag-no">FIG-04</span>
-                    </div>
-                </div>
+                <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg></span>
                 <span class="feature-kicker">04 · <span data-t="f4Tag">Catalogue</span></span>
                 <h3 data-t="f4Title">Les dernières sorties</h3>
                 <p data-t="f4Desc">Toutes les nouvelles figurines Hirono dès leur arrivée dans le catalogue, à ajouter en un clic à votre collection.</p>
@@ -834,13 +812,7 @@
             </a>
 
             <a class="feature-card" href="statistiques.html">
-                <div class="herbarium-frame">
-                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></div>
-                    <div class="specimen-tag">
-                        <span>SHARE</span>
-                        <span class="tag-no">FIG-05</span>
-                    </div>
-                </div>
+                <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></span>
                 <span class="feature-kicker">05 · <span data-t="f5Tag">Partage</span></span>
                 <h3 data-t="f5Title">Partage & story Instagram</h3>
                 <p data-t="f5Desc">Un lien public vers votre collection (ou privée, au choix) et une story Instagram prête à publier.</p>
@@ -848,13 +820,7 @@
             </a>
 
             <a class="feature-card" href="#" onclick="window.homeInstall(); return false;">
-                <div class="herbarium-frame">
-                    <div class="specimen-image feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
-                    <div class="specimen-tag">
-                        <span>APP</span>
-                        <span class="tag-no">FIG-06</span>
-                    </div>
-                </div>
+                <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
                 <span class="feature-kicker">06 · <span data-t="f6Tag">Appli</span></span>
                 <h3 data-t="f6Title">HRNtrack dans votre poche</h3>
                 <p data-t="f6Desc">Installez HRNtrack sur votre téléphone comme une vraie appli : plein écran, et votre collection reste consultable hors ligne.</p>
