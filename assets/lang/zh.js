@@ -2,7 +2,7 @@
 // Structure : common (toutes les pages), pages (par nom de fichier), modules (textes de scripts de page).
 export default {
     common: {
-        navHome: "首页", navCollection: "收藏", navStats: "统计", navTrade: "交换", navMarket: "行情",
+        navHome: "首页", navCollection: "收藏", navStats: "统计", navTrade: "交换", navMarket: "行情", navCommunity: "社区", tabFeed: "动态",
         searchOpen: "🔎 搜索手办", navDonors: "捐赠", navContact: "联系", navSupport: "请喝咖啡", navReleases: "网站更新", skipLink: "跳到主要内容",
         authLogin: "登录", authAccount: "我的账户", authDesc: "把你的收藏保存到云端。",
         btnLogin: "登录", btnRegister: "创建账户（邮箱）", btnCancel: "取消", btnGoogle: "使用 Google 继续", btnForgot: "忘记密码？",
@@ -15,6 +15,25 @@ export default {
         cookieDecline: "不用了", cookieAccept: "接受"
     },
     pages: {
+        communaute: {
+            kicker: "社区",
+            title: "社区动态",
+            subtitle: "HRNtrack 收藏家们最新加入的手办，实时更新。只显示公开的收藏。",
+            fAll: "全部",
+            fOwned: "✓ 新增",
+            fWish: "♥ 想要",
+            loading: "正在加载动态…",
+            more: "查看更多",
+            empty: "暂无动态：把一个手办加入你的收藏来开启动态吧！",
+            emptyFilter: "此筛选下暂无内容。",
+            errLoad: "动态暂时无法使用，请几分钟后再试。",
+            cardTradeTitle: "🔁 交换广场",
+            cardTradeText: "找到拥有你心愿单中手办重复款的收藏家。",
+            cardMarketTitle: "📈 行情",
+            cardMarketText: "所有手办的行情、涨幅最大的和最稀有的。",
+            cardOpen: "打开 →",
+            cardOpen2: "打开 →"
+        },
         figurine: {
             mineTitle: "我的收藏",
             stNone: "未拥有",
@@ -229,7 +248,7 @@ export default {
             legalLi2: "<strong>收藏与资料：</strong>你拥有或寻找的手办、数量，以及你填写的购买价格和日期，还有你的昵称和头像。这些数据保存在 Google Firebase Firestore 中。",
             legalLi3: "<strong>分享链接：</strong>任何拥有你链接的人都能看到你的昵称、头像，以及你拥有或寻找的手办和数量。你的购买价格和日期、品相、备注和访问日期保持私密。建议选择不会暴露身份的昵称。你可以随时在「我的账户」中把收藏设为<strong>私密</strong>：链接将不再显示任何内容。",
             legalLi9: "<strong>交换墙（可选）：</strong>如果你在「我的账户」中开启，参与交换的已登录会员可以看到你的昵称、头像、重复款、心愿单和你填写的联系方式。你可以随时关闭。",
-            legalLi10: "<strong>新品提醒（可选）：</strong>如果你开启提醒（新品页面），你的浏览器会获得一个由 Google Firebase Cloud Messaging 管理的通知标识，与你的账户无关，仅用于通知你新手办上架。可随时在同一页面或浏览器设置中关闭。", legalLi11: "<strong>社区动态：</strong>如果你的收藏是公开的，你添加的手办（已拥有或想要）会连同你的昵称和添加时间显示在首页，最多保留 60 天。私密收藏永远不会出现在这里；切换为私密或删除账户会清除你的动态。",
+            legalLi10: "<strong>新品提醒（可选）：</strong>如果你开启提醒（新品页面），你的浏览器会获得一个由 Google Firebase Cloud Messaging 管理的通知标识，与你的账户无关，仅用于通知你新手办上架。可随时在同一页面或浏览器设置中关闭。", legalLi11: "<strong>社区动态：</strong>如果你的收藏是公开的，你添加的手办（已拥有或想要）会连同你的昵称和添加时间显示在社区页面，最多保留 60 天。私密收藏永远不会出现在这里；切换为私密或删除账户会清除你的动态。",
             legalLi4: "<strong>统计与行情：</strong>社区行情和网站统计以汇总方式从收藏数据中计算，不会公开任何个人数据。",
             legalLi5: "<strong>联系表单：</strong>你的名字、邮箱和留言通过 FormSubmit 服务（formsubmit.co）发送给我们，仅用于回复你，并在沟通期间保存。",
             legalLi6: "<strong>保存期限：</strong>你的数据在账户存在期间保存，删除账户后立即删除。",

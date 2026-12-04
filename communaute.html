@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://api.frankfurter.dev https://formsubmit.co; frame-src https://hrntrack-1cfe3.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script src="assets/theme.js"></script>
+    <script src="assets/transitions.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Le fil de la communauté HRNtrack : les dernières figurines Hirono ajoutées par les collectionneurs, la bourse aux échanges et les cotes du marché.">
+    <link rel="canonical" href="https://www.hrntrack.app/communaute.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HRNtrack">
+    <meta property="og:title" content="Communauté Hirono – HRNtrack">
+    <meta property="og:description" content="Le fil de la communauté HRNtrack : les dernières figurines Hirono ajoutées par les collectionneurs, la bourse aux échanges et les cotes du marché.">
+    <meta property="og:url" content="https://www.hrntrack.app/communaute.html">
+    <meta property="og:image" content="https://www.hrntrack.app/assets/img/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="HRNtrack, the Hirono collection tracker">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://www.hrntrack.app/assets/img/og-image.png">
+    <title>Communauté Hirono – HRNtrack</title>
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <meta name="theme-color" content="#F5F5F0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="HRNtrack">
+    
+    <!-- Typographie Poppins -->
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preload" href="assets/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css">
+
+    <link rel="stylesheet" href="assets/common.css">
+
+    <style>
+
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            font-family: var(--font-sans); 
+            margin: 0; 
+            padding: 0;
+            -webkit-font-smoothing: antialiased; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh;
+            padding-bottom: var(--nav-height-mobile);
+        }
+
+        /* --- NAVIGATION SUPÉRIEURE --- */
+
+        .nav-link:hover, .nav-link.active {
+            border-bottom-color: var(--color-dark);
+            font-weight: 600;
+        }
+
+        .btn-auth-trigger.logged-in {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-auth-trigger.logged-in:hover {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Mobile Hamburger Button */
+
+        .mobile-drawer .nav-link {
+            font-size: 1rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--color-border);
+            width: 100%;
+        }
+
+        @media (min-width: 993px) { body { padding-bottom: 0; } }
+
+        /* --- CONTAINER & DONATIONS --- */
+        /* MODALS & INPUTS */
+        .modal-overlay { 
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            background: rgba(26, 26, 26, 0.7); 
+            z-index: 3000; 
+            align-items: center; 
+            justify-content: center; 
+            backdrop-filter: blur(4px); 
+            padding: 1rem;
+        }
+        .modal-content { 
+            background: var(--card-bg); 
+            border: 1px solid var(--color-border);
+            width: 100%; 
+            max-width: 440px; 
+            padding: 2.2rem; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15); 
+            max-height: 90vh; 
+            overflow-y: auto; 
+            position: relative; 
+        }
+        
+        input, select, textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--color-border);
+            font-family: var(--font-sans); font-size: 0.85rem; box-sizing: border-box; background: var(--surface);
+            color: var(--color-dark); outline: none; transition: border-color 0.2s ease;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--color-dark); }
+
+        .btn-save { 
+            width: 100%; 
+            background: var(--color-dark); 
+            color: var(--color-light); 
+            border: 1px solid var(--color-dark); 
+            padding: 12px; 
+            font-family: var(--font-sans);
+            font-weight: 600; 
+            font-size: 0.82rem; 
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer; 
+            margin-top: 15px; 
+            transition: all 0.25s ease; 
+        }
+        .btn-save:hover { background: transparent; color: var(--color-dark); }
+        .btn-cancel { 
+            width: 100%; 
+            background: transparent; 
+            border: none; 
+            color: var(--color-text-sub); 
+            padding: 10px; 
+            cursor: pointer; 
+            margin-top: 5px; 
+            font-size: 0.78rem; 
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: underline;
+        }
+        .btn-cancel:hover { color: var(--color-red); }
+
+        .auth-title { text-align: center; font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; color: var(--color-dark); }
+        .auth-separator { margin: 1.2rem 0; font-size: 0.75rem; letter-spacing: 0.15em; color: var(--color-text-sub); text-align: center; }
+        
+        /* --- COMMUNAUTÉ --- */
+        .container { max-width: 900px; margin: 36px auto 60px; padding: 0 20px; width: 100%; box-sizing: border-box; flex: 1; }
+        .page-head { margin-bottom: 22px; }
+        .page-kicker { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-sub); margin: 0 0 6px; }
+        .page-title { font-size: 1.8rem; font-weight: 800; margin: 0 0 6px; }
+        .page-title::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--color-green); margin-right: 12px; vertical-align: middle; animation: live-pulse 2s ease-in-out infinite; }
+        @keyframes live-pulse { 50% { opacity: 0.35; } }
+        @media (prefers-reduced-motion: reduce) { .page-title::before { animation: none; } }
+        .page-sub { color: var(--text-sub); font-size: 0.9rem; margin: 0; max-width: 680px; line-height: 1.6; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--color-border); background: var(--surface); color: var(--text-sub); font: 600 0.74rem var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+        .chip.active { background: var(--color-dark); color: var(--color-light); border-color: var(--color-dark); }
+        .state-box { background: var(--surface); border: 1px solid var(--color-border); padding: 40px 24px; text-align: center; color: var(--text-sub); }
+        .state-box[hidden] { display: none; }
+        .spinner { width: 32px; height: 32px; margin: 0 auto 14px; border: 3px solid var(--color-border); border-top-color: var(--color-green); border-radius: 50%; animation: spin 0.9s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .community-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 40px; }
+        .community-card { display: block; background: var(--surface); border: 1px solid var(--color-border); padding: 20px 22px; text-decoration: none; color: var(--text-main); transition: border-color 0.2s, transform 0.2s; }
+        .community-card:hover { border-color: var(--color-dark); transform: translateY(-2px); }
+        .community-card strong { display: block; font-size: 1rem; margin-bottom: 6px; }
+        .community-card span { display: block; font-size: 0.84rem; color: var(--text-sub); line-height: 1.5; }
+        .community-card em { display: inline-block; margin-top: 12px; font: 600 0.74rem var(--font-sans); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; }
+        @media (max-width: 600px) { .container { margin-top: 24px; } .page-title { font-size: 1.45rem; } }
+    </style>
+</head>
+<body>
+
+    <script src="assets/header.js" data-active="communaute"></script>
+
+    <main class="container" id="main">
+        <nav class="community-tabs" aria-label="Communauté">
+            <a href="communaute.html" aria-current="page"><span data-t="tabFeed">Le fil</span></a>
+            <a href="echanges.html"><span data-t="navTrade">Échanges</span></a>
+            <a href="marche.html"><span data-t="navMarket">Marché</span></a>
+        </nav>
+        <div class="page-head">
+            <p class="page-kicker" data-t="kicker">Communauté</p>
+            <h1 class="page-title" data-t="title">Le fil de la communauté</h1>
+            <p class="page-sub" data-t="subtitle">Les dernières figurines ajoutées par les collectionneurs HRNtrack, en direct. Seules les collections publiques apparaissent ici.</p>
+        </div>
+
+        <div class="toolbar" role="group" aria-label="Filtrer le fil">
+            <button type="button" class="chip active" data-filter="all" data-t="fAll">Tout</button>
+            <button type="button" class="chip" data-filter="owned" data-t="fOwned">✓ Ajouts</button>
+            <button type="button" class="chip" data-filter="wish" data-t="fWish">♥ Recherches</button>
+        </div>
+
+        <div id="state" class="state-box"><div class="spinner"></div><span data-t="loading">Chargement du fil…</span></div>
+        <ul class="feed-list" id="feed-list" hidden aria-live="polite"></ul>
+        <button type="button" class="feed-more" id="feed-more" hidden data-t="more">Voir plus</button>
+
+        <section class="community-cards" aria-label="Aller plus loin">
+            <a class="community-card" href="echanges.html"><strong data-t="cardTradeTitle">🔁 Bourse aux échanges</strong><span data-t="cardTradeText">Trouve les collectionneurs qui ont en double les figurines de ta wishlist.</span><em data-t="cardOpen">Ouvrir →</em></a>
+            <a class="community-card" href="marche.html"><strong data-t="cardMarketTitle">📈 Marché</strong><span data-t="cardMarketText">Les cotes de toutes les figurines, les plus fortes hausses et les plus rares.</span><em data-t="cardOpen2">Ouvrir →</em></a>
+        </section>
+    </main>
+
+    <!-- MODAL D'AUTHENTIFICATION -->
+    <dialog id="auth-modal" class="modal-overlay hrn-dialog" aria-labelledby="auth-modal-title">
+        <form class="modal-content" style="text-align:center; max-width:440px;" id="auth-form" method="post" onsubmit="event.preventDefault(); window.handleLogin();">
+            <div class="auth-title" id="auth-modal-title" data-t="authLogin">Connexion</div>
+            <p style="color:var(--color-text-sub); font-size:13px; margin-bottom:20px;" data-t="authDesc">Sauvegardez votre collection dans le cloud.</p>
+            
+            <label for="auth-email" class="sr-only" data-t="lblEmail">Email</label>
+            <input type="email" id="auth-email" name="email" autocomplete="username" spellcheck="false" required placeholder="Email" style="margin-bottom:12px;">
+            <label for="auth-pass" class="sr-only" data-t="lblPassword">Mot de passe</label>
+            <input type="password" id="auth-pass" name="password" autocomplete="current-password" required placeholder="Mot de passe" style="margin-bottom:12px;">
+            
+            <div style="text-align: right; margin-bottom: 15px;">
+                <button type="button" class="btn-cancel" style="display:inline; padding:0; margin:0; width:auto; font-size:11px;" onclick="window.handleResetPassword()" data-t="btnForgot">Mot de passe oublié ?</button>
+            </div>
+
+            <p class="dialog-msg" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn-save" data-t="btnLogin">Se connecter</button>
+            
+            <div class="auth-separator">OU</div>
+            
+            <button type="button" class="btn-save" onclick="window.handleGoogleLogin()" style="background:var(--surface); color:var(--text-main); border:1px solid var(--color-border); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:18px; height:18px;" alt="Google">
+                <span data-t="btnGoogle">Continuer avec Google</span>
+            </button>
+
+            <button type="button" class="btn-save" onclick="window.handleRegister()" style="background:var(--surface); color:var(--text-main); border:1px solid var(--color-border);" data-t="btnRegister">Créer un compte (Email)</button>
+            <button type="button" class="btn-cancel" onclick="window.toggleAuthModal()" data-t="btnCancel">Annuler</button>
+        </form>
+    </dialog>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="assets/site.js"></script>
+
+    <script type="module">
+        import { app } from './assets/firebase.js';
+        import { db } from './assets/db.js';
+        import { withCommon, syncLangToggle } from './assets/i18n.js';
+        import { auth, setupAuthModal, updateAuthButtons, updateAuthLabel } from './assets/auth.js';
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { recordVisit } from './assets/activity.js';
+        import { loadFeed, feedHtml, feedText } from './assets/feed.js';
+        import { figureSlugs, figureHref } from './assets/figure-url.js';
+        import { baseData } from './data.js?v=2026-12-04-2';
+
+        const translations = withCommon({
+            fr: {
+                kicker: "Communauté", title: "Le fil de la communauté",
+                subtitle: "Les dernières figurines ajoutées par les collectionneurs HRNtrack, en direct. Seules les collections publiques apparaissent ici.",
+                fAll: "Tout", fOwned: "✓ Ajouts", fWish: "♥ Recherches", loading: "Chargement du fil…", more: "Voir plus",
+                empty: "Rien pour l'instant : ajoutez une figurine à votre collection pour lancer le fil !", emptyFilter: "Rien pour ce filtre pour l'instant.",
+                errLoad: "Le fil n'est pas disponible pour le moment. Réessayez dans quelques minutes.",
+                cardTradeTitle: "🔁 Bourse aux échanges", cardTradeText: "Trouve les collectionneurs qui ont en double les figurines de ta wishlist.",
+                cardMarketTitle: "📈 Marché", cardMarketText: "Les cotes de toutes les figurines, les plus fortes hausses et les plus rares.",
+                cardOpen: "Ouvrir →", cardOpen2: "Ouvrir →"
+            },
+            en: {
+                kicker: "Community", title: "Community feed",
+                subtitle: "The latest figures added by HRNtrack collectors, live. Only public collections show up here.",
+                fAll: "All", fOwned: "✓ Added", fWish: "♥ Wanted", loading: "Loading the feed…", more: "See more",
+                empty: "Nothing yet: add a figure to your collection to get the feed going!", emptyFilter: "Nothing for this filter yet.",
+                errLoad: "The feed is not available right now. Please try again in a few minutes.",
+                cardTradeTitle: "🔁 Trading board", cardTradeText: "Find collectors who have duplicates of the figures on your wishlist.",
+                cardMarketTitle: "📈 Market", cardMarketText: "Values for every figure, the biggest rises and the rarest ones.",
+                cardOpen: "Open →", cardOpen2: "Open →"
+            }
+        });
+
+        let currentLang = (() => { try { return localStorage.getItem('HRN_LANG') || 'fr'; } catch (e) { return 'fr'; } })();
+        const t = (k) => translations[currentLang][k] ?? translations.fr[k] ?? k;
+
+        // ---------- Fil ----------
+        const catalog = new Map(baseData.map(b => [String(b.ID), b]));
+        let slugs = null;
+        const hrefOf = (id) => { slugs = slugs || figureSlugs(baseData); const s = slugs.get(String(id)); return s ? figureHref(s) : 'dashboard.html?focus=' + encodeURIComponent(id); };
+        const state = { rows: null, error: false, filter: 'all', shown: 20 };
+
+        function render() {
+            const box = document.getElementById('state'), list = document.getElementById('feed-list'), more = document.getElementById('feed-more');
+            if (state.error) { box.hidden = false; box.textContent = t('errLoad'); list.hidden = true; more.hidden = true; return; }
+            if (!state.rows) return;
+            const rows = state.rows.filter(r => state.filter === 'all' || r.s === state.filter);
+            const html = feedHtml(rows.slice(0, state.shown), catalog, hrefOf, currentLang);
+            if (!html) { box.hidden = false; box.textContent = t(state.rows.length ? 'emptyFilter' : 'empty'); list.hidden = true; more.hidden = true; return; }
+            box.hidden = true;
+            list.innerHTML = html;
+            list.hidden = false;
+            more.hidden = rows.length <= state.shown;
+        }
+        async function load() {
+            try { state.rows = await loadFeed(60); state.error = false; }
+            catch (e) { state.error = true; }
+            render();
+        }
+        document.querySelector('.toolbar').addEventListener('click', (e) => {
+            const chip = e.target.closest('.chip');
+            if (!chip) return;
+            state.filter = chip.dataset.filter; state.shown = 20;
+            document.querySelectorAll('.toolbar .chip').forEach(c => c.classList.toggle('active', c === chip));
+            render();
+        });
+        document.getElementById('feed-more').addEventListener('click', () => { state.shown += 20; render(); });
+        // Les heures (« il y a 5 minutes ») restent justes si la page reste ouverte
+        setInterval(render, 60000);
+
+        function updateUIText() {
+            syncLangToggle(currentLang);
+            document.documentElement.lang = currentLang;
+            document.querySelectorAll('[data-t]').forEach(el => { const v = translations[currentLang][el.getAttribute('data-t')]; if (v) el.textContent = v; });
+            updateAuthLabel(translations[currentLang]);
+            render();
+        }
+        window.updateUIText = updateUIText;
+        setupAuthModal(() => currentLang);
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay')) e.target.close ? e.target.close() : (e.target.style.display = 'none'); };
+
+        onAuthStateChanged(auth, (user) => {
+            updateAuthButtons(!!user);
+            if (user) recordVisit(db, user);
+            document.body.classList.add('auth-ready', 'ready');
+        });
+
+        load();
+        fetch('footer.html').then(r => r.text()).then(d => {
+            document.getElementById('footer-placeholder').innerHTML = d;
+            if (window.initCookieLogic) window.initCookieLogic();
+            updateUIText();
+        }).catch(e => console.error('Erreur Footer:', e));
+        updateUIText();
+    </script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 // Structure : common (toutes les pages), pages (par nom de fichier), modules (textes de scripts de page).
 export default {
     common: {
-        navHome: "Inicio", navCollection: "Colección", navStats: "Estadísticas", navTrade: "Intercambios", navMarket: "Mercado",
+        navHome: "Inicio", navCollection: "Colección", navStats: "Estadísticas", navTrade: "Intercambios", navMarket: "Mercado", navCommunity: "Comunidad", tabFeed: "El muro",
         searchOpen: "🔎 Buscar una figura", navDonors: "Donaciones", navContact: "Contacto", navSupport: "Un café", navReleases: "Novedades del sitio", skipLink: "Ir al contenido",
         authLogin: "Iniciar sesión", authAccount: "Mi cuenta", authDesc: "Guarda tu colección en la nube.",
         btnLogin: "Iniciar sesión", btnRegister: "Crear una cuenta (email)", btnCancel: "Cancelar", btnGoogle: "Continuar con Google", btnForgot: "¿Olvidaste tu contraseña?",
@@ -15,6 +15,25 @@ export default {
         cookieDecline: "No, gracias", cookieAccept: "Aceptar"
     },
     pages: {
+        communaute: {
+            kicker: "Comunidad",
+            title: "El muro de la comunidad",
+            subtitle: "Las últimas figuras añadidas por los coleccionistas de HRNtrack, en directo. Solo aparecen las colecciones públicas.",
+            fAll: "Todo",
+            fOwned: "✓ Añadidas",
+            fWish: "♥ Buscadas",
+            loading: "Cargando el muro…",
+            more: "Ver más",
+            empty: "Aún no hay nada: ¡añade una figura a tu colección para arrancar el muro!",
+            emptyFilter: "Aún no hay nada para este filtro.",
+            errLoad: "El muro no está disponible ahora mismo. Inténtalo de nuevo en unos minutos.",
+            cardTradeTitle: "🔁 Tablón de intercambios",
+            cardTradeText: "Encuentra a los coleccionistas que tienen repetidas las figuras de tu wishlist.",
+            cardMarketTitle: "📈 Mercado",
+            cardMarketText: "El valor de todas las figuras, las mayores subidas y las más raras.",
+            cardOpen: "Abrir →",
+            cardOpen2: "Abrir →"
+        },
         figurine: {
             mineTitle: "Mi colección",
             stNone: "No la tengo",
@@ -229,7 +248,7 @@ export default {
             legalLi2: "<strong>Colección y perfil:</strong> las figuras que tienes o buscas, las cantidades, el precio y la fecha de compra si los indicas, además de tu apodo y tu avatar. Estos datos se guardan en Google Firebase Firestore.",
             legalLi3: "<strong>Enlace para compartir:</strong> cualquiera que tenga tu enlace ve tu apodo, tu avatar y la lista de figuras que tienes o buscas, con las cantidades. Tus precios y fechas de compra, estados, notas y fechas de visita siguen siendo privados. Si lo prefieres, elige un apodo que no revele tu identidad. Puedes hacer tu colección <strong>privada</strong> en cualquier momento en Mi cuenta: el enlace ya no mostrará nada.",
             legalLi9: "<strong>Tablón de intercambios (opcional):</strong> si lo activas en Mi cuenta, los miembros conectados que participan ven tu apodo, tu avatar, tus repetidas, tu wishlist y el contacto que hayas indicado. Puedes desactivarlo en cualquier momento.",
-            legalLi10: "<strong>Alertas de novedades (opcionales):</strong> si las activas (página Novedades), tu navegador recibe un identificador de notificación gestionado por Google Firebase Cloud Messaging, sin vínculo con tu cuenta. Solo sirve para avisarte de nuevas figuras. Desactívalas cuando quieras desde la misma página o los ajustes de tu navegador.", legalLi11: "<strong>Muro de la comunidad:</strong> si tu colección es pública, las figuras que añades (que tienes o que buscas) aparecen en la portada con tu seudónimo y la hora, durante 60 días como máximo. Una colección privada nunca aparece, y pasar a privado o eliminar tu cuenta borra tus entradas.",
+            legalLi10: "<strong>Alertas de novedades (opcionales):</strong> si las activas (página Novedades), tu navegador recibe un identificador de notificación gestionado por Google Firebase Cloud Messaging, sin vínculo con tu cuenta. Solo sirve para avisarte de nuevas figuras. Desactívalas cuando quieras desde la misma página o los ajustes de tu navegador.", legalLi11: "<strong>Muro de la comunidad:</strong> si tu colección es pública, las figuras que añades (que tienes o que buscas) aparecen en la página Comunidad con tu seudónimo y la hora, durante 60 días como máximo. Una colección privada nunca aparece, y pasar a privado o eliminar tu cuenta borra tus entradas.",
             legalLi4: "<strong>Estadísticas y valores:</strong> los valores de la comunidad y las estadísticas del sitio se calculan a partir de las colecciones de forma agregada. No se publica ningún dato individual.",
             legalLi5: "<strong>Formulario de contacto:</strong> tu nombre, tu email y tu mensaje nos llegan a través del servicio FormSubmit (formsubmit.co), solo para responderte. Se conservan mientras dure la conversación.",
             legalLi6: "<strong>Conservación:</strong> tus datos se conservan mientras exista tu cuenta y se borran en cuanto la eliminas.",

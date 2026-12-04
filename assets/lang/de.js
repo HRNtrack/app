@@ -2,7 +2,7 @@
 // Structure : common (toutes les pages), pages (par nom de fichier), modules (textes de scripts de page).
 export default {
     common: {
-        navHome: "Startseite", navCollection: "Sammlung", navStats: "Statistiken", navTrade: "Tauschbörse", navMarket: "Markt",
+        navHome: "Startseite", navCollection: "Sammlung", navStats: "Statistiken", navTrade: "Tauschbörse", navMarket: "Markt", navCommunity: "Community", tabFeed: "Feed",
         searchOpen: "🔎 Figur suchen", navDonors: "Spenden", navContact: "Kontakt", navSupport: "Ein Kaffee", navReleases: "Neues auf der Seite", skipLink: "Zum Inhalt springen",
         authLogin: "Anmelden", authAccount: "Mein Konto", authDesc: "Speichere deine Sammlung in der Cloud.",
         btnLogin: "Anmelden", btnRegister: "Konto erstellen (E-Mail)", btnCancel: "Abbrechen", btnGoogle: "Weiter mit Google", btnForgot: "Passwort vergessen?",
@@ -15,6 +15,25 @@ export default {
         cookieDecline: "Nein, danke", cookieAccept: "Akzeptieren"
     },
     pages: {
+        communaute: {
+            kicker: "Community",
+            title: "Der Community-Feed",
+            subtitle: "Die zuletzt hinzugefügten Figuren der HRNtrack-Sammler, live. Nur öffentliche Sammlungen erscheinen hier.",
+            fAll: "Alle",
+            fOwned: "✓ Hinzugefügt",
+            fWish: "♥ Gesucht",
+            loading: "Feed wird geladen…",
+            more: "Mehr anzeigen",
+            empty: "Noch nichts da: Füge eine Figur zu deiner Sammlung hinzu, um den Feed zu starten!",
+            emptyFilter: "Für diesen Filter gibt es noch nichts.",
+            errLoad: "Der Feed ist gerade nicht verfügbar. Versuche es in ein paar Minuten erneut.",
+            cardTradeTitle: "🔁 Tauschbörse",
+            cardTradeText: "Finde Sammler, die Figuren von deiner Wunschliste doppelt haben.",
+            cardMarketTitle: "📈 Markt",
+            cardMarketText: "Die Werte aller Figuren, die größten Anstiege und die seltensten.",
+            cardOpen: "Öffnen →",
+            cardOpen2: "Öffnen →"
+        },
         figurine: {
             mineTitle: "Meine Sammlung",
             stNone: "Nicht meins",
@@ -229,7 +248,7 @@ export default {
             legalLi2: "<strong>Sammlung & Profil:</strong> die Figuren, die du besitzt oder suchst, die Mengen, Kaufpreis und -datum, falls angegeben, sowie dein Name und dein Avatar. Diese Daten werden in Google Firebase Firestore gespeichert.",
             legalLi3: "<strong>Teilen-Link:</strong> Jeder mit deinem Link sieht deinen Namen, deinen Avatar und die Liste der Figuren, die du besitzt oder suchst, mit Mengen. Kaufpreise und -daten, Zustände, Notizen und Besuchsdaten bleiben privat. Wähle gern einen Namen, der deine Identität nicht verrät. Du kannst deine Sammlung jederzeit unter Mein Konto <strong>privat</strong> machen: Der Link zeigt dann nichts mehr an.",
             legalLi9: "<strong>Tauschbörse (optional):</strong> Wenn du sie unter Mein Konto aktivierst, sehen angemeldete teilnehmende Mitglieder deinen Namen, deinen Avatar, deine Doppelten, deine Wunschliste und den Kontakt, den du angegeben hast. Du kannst sie jederzeit deaktivieren.",
-            legalLi10: "<strong>Benachrichtigungen zu Neuheiten (optional):</strong> Wenn du sie aktivierst (Seite Neuheiten), erhält dein Browser eine Benachrichtigungskennung von Google Firebase Cloud Messaging, ohne Verbindung zu deinem Konto. Sie dient nur dazu, dich über neue Figuren zu informieren. Du kannst sie jederzeit auf derselben Seite oder in deinen Browsereinstellungen deaktivieren.", legalLi11: "<strong>Community-Feed:</strong> Ist deine Sammlung öffentlich, erscheinen die Figuren, die du hinzufügst (besessen oder gesucht), mit deinem Pseudonym und der Uhrzeit auf der Startseite, höchstens 60 Tage lang. Eine private Sammlung erscheint dort nie; wenn du auf privat wechselst oder dein Konto löschst, werden deine Einträge gelöscht.",
+            legalLi10: "<strong>Benachrichtigungen zu Neuheiten (optional):</strong> Wenn du sie aktivierst (Seite Neuheiten), erhält dein Browser eine Benachrichtigungskennung von Google Firebase Cloud Messaging, ohne Verbindung zu deinem Konto. Sie dient nur dazu, dich über neue Figuren zu informieren. Du kannst sie jederzeit auf derselben Seite oder in deinen Browsereinstellungen deaktivieren.", legalLi11: "<strong>Community-Feed:</strong> Ist deine Sammlung öffentlich, erscheinen die Figuren, die du hinzufügst (besessen oder gesucht), mit deinem Pseudonym und der Uhrzeit auf der Community-Seite, höchstens 60 Tage lang. Eine private Sammlung erscheint dort nie; wenn du auf privat wechselst oder dein Konto löschst, werden deine Einträge gelöscht.",
             legalLi4: "<strong>Statistiken & Marktwerte:</strong> Die Community-Werte und Seitenstatistiken werden aus den Sammlungen in zusammengefasster Form berechnet. Es werden keine Einzeldaten veröffentlicht.",
             legalLi5: "<strong>Kontaktformular:</strong> Dein Name, deine E-Mail und deine Nachricht erreichen uns über den Dienst FormSubmit (formsubmit.co), nur um dir zu antworten. Sie werden für die Dauer des Austauschs aufbewahrt.",
             legalLi6: "<strong>Aufbewahrung:</strong> Deine Daten werden aufbewahrt, solange dein Konto besteht, und gelöscht, sobald du es löschst.",

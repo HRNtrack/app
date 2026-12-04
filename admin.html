@@ -334,6 +334,13 @@
         .chips:empty::before { content: "Aucun soutien pour l'instant."; color: var(--text-sub); font-size: 0.8rem; }
         .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 11px; background: var(--color-gold-light); border: 1px solid var(--color-gold); font-size: 0.8rem; }
         .chip button { background: none; border: 0; cursor: pointer; color: var(--text-sub); font-size: 0.8rem; padding: 2px 5px; }
+        .feed-admin { margin-bottom: 30px; }
+        .feed-admin .module-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .feed-admin-refresh { padding: 7px 14px; font-size: 0.7rem; }
+        .feed-admin-link { font-size: 0.7rem; font-weight: 600; text-transform: none; letter-spacing: 0; margin-left: 8px; color: var(--text-sub); }
+        .feed-admin .feed-list { max-height: 520px; overflow-y: auto; border: 0; }
+        .feed-del { background: none; border: 1px solid var(--color-border); color: var(--text-sub); font: 600 0.68rem var(--font-sans); padding: 6px 10px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0; }
+        .feed-del:hover { border-color: var(--color-red); color: var(--color-red); }
         .opt-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .opt-foot .btn-calc { padding: 10px 22px; }
         #options-msg { font-size: 0.8rem; color: var(--color-green); font-weight: 600; }
@@ -421,6 +428,13 @@
                 <div class="module-header"><h3>Adoption des dernières séries</h3></div>
                 <div class="module-content"><table class="data-table" id="p-adoption"></table></div>
             </div>
+        </div>
+
+        <!-- ================= FIL DE LA COMMUNAUTÉ (assets/feed.js, page communaute.html) ================= -->
+        <div class="section-label">Fil de la communauté <a href="communaute.html" target="_blank" rel="noopener" class="feed-admin-link">voir la page ↗</a></div>
+        <div class="admin-module feed-admin">
+            <div class="module-header"><h3 id="feed-admin-count">Chargement…</h3><button type="button" class="btn-calc feed-admin-refresh" id="feed-admin-refresh">Actualiser</button></div>
+            <div class="module-content"><ul class="feed-list" id="feed-admin-list"></ul></div>
         </div>
 
         <!-- ================= OPTIONS DU SITE ================= -->
@@ -767,7 +781,9 @@
         import { app } from './assets/firebase.js';
         import { db as sharedDb } from './assets/db.js';
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, collection, getDocs, getDocsFromCache, getDoc, getDocFromCache, doc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, getDocsFromCache, getDoc, getDocFromCache, doc, setDoc, writeBatch, query, orderBy, limit, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { feedHtml } from './assets/feed.js';
+        import { figureSlugs, figureHref } from './assets/figure-url.js';
         import { PUBLIC_COLLECTION, toPublicProfile, samePublicProfile, publicProfileDoc } from './assets/public-profile.js';
         import { FEED } from './assets/feed.js';
         import { computeStats, computeCoteHistory, computeRarity, computeInsights, fetchRates, FALLBACK_RATES, MIN_PRICES } from './assets/admin-stats.js';
@@ -876,6 +892,39 @@
 
         const sync = (txt) => setText('sync-line', txt);
 
+        // ================================================================
+        // FIL DE LA COMMUNAUTÉ : 50 dernières lignes, compteurs, suppression (modération)
+        // ================================================================
+        let feedSlugs = null;
+        const feedCatalog = new Map(baseData.map(b => [String(b.ID), b]));
+        const feedHref = (id) => { feedSlugs = feedSlugs || figureSlugs(baseData); const s = feedSlugs.get(String(id)); return s ? figureHref(s) : 'dashboard.html?focus=' + encodeURIComponent(id); };
+        async function loadFeedAdmin() {
+            const list = document.getElementById('feed-admin-list'), title = document.getElementById('feed-admin-count');
+            try {
+                const snap = await getDocs(query(collection(db, FEED), orderBy('t', 'desc'), limit(50)));
+                const now = Date.now();
+                const rows = snap.docs.map(d => { const x = d.data(); return { id: d.id, uid: x.uid || '', pseudo: x.pseudo || '', ID: String(x.ID || ''), s: x.s, t: x.t && x.t.toDate ? x.t.toDate().toISOString() : '' }; });
+                const within = (h) => rows.filter(r => r.t && now - new Date(r.t).getTime() < h * 3600000).length;
+                const people = new Set(rows.filter(r => r.t && now - new Date(r.t).getTime() < 168 * 3600000).map(r => r.uid)).size;
+                title.textContent = `${within(24)} ajout(s) sur 24 h · ${within(168)} sur 7 jours · ${people} membre(s) actif(s) sur 7 jours${rows.length === 50 ? ' (50 dernières lignes)' : ''}`;
+                if (!rows.length) { list.innerHTML = '<li class="feed-row">Le fil est vide pour l\'instant.</li>'; return; }
+                // Même rendu que la page Communauté, avec un bouton « Supprimer » par ligne
+                list.innerHTML = rows.map(r => {
+                    const li = feedHtml([r], feedCatalog, feedHref, 'fr', now);
+                    return li ? li.replace('</li>', `<button type="button" class="feed-del" data-id="${esc(r.id)}" aria-label="Supprimer cette ligne">Supprimer</button></li>`)
+                              : `<li class="feed-row"><span class="feed-txt">Ligne illisible (${esc(r.ID)})</span><button type="button" class="feed-del" data-id="${esc(r.id)}">Supprimer</button></li>`;
+                }).join('');
+            } catch (e) { title.textContent = 'Fil indisponible (' + (e.code || e.message) + ')'; }
+        }
+        document.getElementById('feed-admin-refresh').addEventListener('click', loadFeedAdmin);
+        document.getElementById('feed-admin-list').addEventListener('click', async (e) => {
+            const b = e.target.closest('.feed-del');
+            if (!b || !confirm('Supprimer cette ligne du fil ? Elle disparaîtra de la page Communauté.')) return;
+            b.disabled = true;
+            try { await deleteDoc(doc(db, FEED, b.dataset.id)); b.closest('li').remove(); }
+            catch (err) { b.disabled = false; alert('Suppression impossible : ' + (err.code || err.message)); }
+        });
+
         // Affichage instantané : dernières données gardées par Firestore sur cet appareil, sans réseau
         async function quickRender() {
             try {
@@ -898,6 +947,7 @@
                 document.getElementById('intruder').style.display = 'none';
                 document.getElementById('admin-panel').style.display = 'block';
                 await loadConfig();
+                loadFeedAdmin();
                 await quickRender();
                 // Actualisation automatique (option) : tout est recalculé et publié dès l'ouverture
                 runAnalysis(config.autoRefresh === false);

@@ -14,12 +14,13 @@
         { page: 'index', key: 'navHome', label: 'Accueil' },
         { page: 'dashboard', key: 'navCollection', label: 'Collection' },
         { page: 'statistiques', key: 'navStats', label: 'Stats' },
-        { page: 'echanges', key: 'navTrade', label: 'Échanges' },
-        { page: 'marche', key: 'navMarket', label: 'Marché' },
+        { page: 'communaute', key: 'navCommunity', label: 'Communauté' },
         { page: 'contact', key: 'navContact', label: 'Contact' }
     ];
+    // Le fil, les Échanges et le Marché sont les 3 onglets de la page Communauté
+    const activeNav = ['echanges', 'marche'].includes(active) ? 'communaute' : active;
     const navLinks = links.map(l =>
-        `<a href="${l.page}.html" class="nav-link${l.page === active ? ' active' : ''}"><span data-t="${l.key}">${l.label}</span></a>`
+        `<a href="${l.page}.html" class="nav-link${l.page === activeNav ? ' active' : ''}"><span data-t="${l.key}">${l.label}</span></a>`
     ).join('\n');
 
     // Choix de la langue : une liste (5 langues) ; le choix recharge la page (assets/site.js → setSiteLanguage)

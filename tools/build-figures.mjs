@@ -289,7 +289,7 @@ const removed = fs.readdirSync(OUT_DIR).filter(n => n.endsWith('.html') && !writ
 for (const n of removed) fs.unlinkSync(path.join(OUT_DIR, n));
 
 // --- sitemap.xml : pages publiques + fiches ---
-const STATIC = ['', 'marche.html', 'nouveautes.html', 'echanges.html', 'releases.html', 'donateurs.html', 'contact.html', 'privacy.html'];
+const STATIC = ['', 'marche.html', 'nouveautes.html', 'communaute.html', 'echanges.html', 'releases.html', 'donateurs.html', 'contact.html', 'privacy.html'];
 const entries = STATIC.map(p => ({ url: SITE + p, lastmod: oldDates.get(SITE + p) || today })).concat(figureUrls);
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\r\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\r\n'
     + entries.map(e => `  <url><loc>${e.url}</loc><lastmod>${e.lastmod}</lastmod></url>`).join('\r\n') + '\r\n</urlset>\r\n';
