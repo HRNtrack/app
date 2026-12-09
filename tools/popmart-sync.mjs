@@ -23,6 +23,9 @@ const OFFLINE = args.includes('--offline') ? args[args.indexOf('--offline') + 1]
 const LOCAL = args.includes('--local') || !!OFFLINE;
 const LOCAL_DIR = path.join(ROOT, 'tools', 'popmart-local');
 
+// Sur GitHub Actions, la cause s'affiche aussi dans les « Annotations » de l'essai (visibles sans ouvrir les logs)
+const annotate = (level, msg) => { if (process.env.GITHUB_ACTIONS) console.log(`::${level}::${String(msg).replace(/\s+/g, ' ')}`); };
+
 // ------------------------------------------------------------------ réseau (poli)
 let requests = 0, lastAt = 0;
 class Blocked extends Error {}
@@ -163,7 +166,9 @@ async function storage() {
     if (!key) throw new Error('FIREBASE_SERVICE_ACCOUNT manquant (ou lance avec --local)');
     const { initializeApp, cert } = await import('firebase-admin/app');
     const { getFirestore } = await import('firebase-admin/firestore');
-    const fdb = getFirestore(initializeApp({ credential: cert(JSON.parse(key)) }));
+    let json;
+    try { json = JSON.parse(key); } catch (e) { throw new Error("le secret FIREBASE_SERVICE_ACCOUNT n'est pas un JSON valide (il faut coller tout le contenu du fichier de clé)"); }
+    const fdb = getFirestore(initializeApp({ credential: cert(json) }));
     const ref = fdb.doc('admin_private/popmart'), rev = fdb.doc('admin_private/popmart_review');
     const [a, b] = await Promise.all([ref.get(), rev.get()]);
     return { state: a.exists ? a.data() : null, review: b.exists ? b.data() : {}, save: (s) => ref.set(s) };
@@ -226,11 +231,13 @@ async function main() {
     } catch (e) {
         out.ok = false; out.error = e.message;
         console.error((e instanceof Blocked ? 'BLOQUÉ : ' : 'ERREUR : ') + e.message);
+        annotate('error', (e instanceof Blocked ? 'BLOQUÉ : ' : 'ERREUR : ') + e.message);
     }
     out.requests = requests;
     await store.save(out);
     const todo = out.products.filter(p => !p.serie && !review[p.id]).length;
+    annotate(out.ok ? 'notice' : 'warning', `Veille POP MART : ${out.ok ? 'OK' : 'ÉCHEC'}, ${requests} requête(s), ${out.seen} produits lus, ${out.products.filter(p => !p.serie && !review[p.id]).length} à trier`);
     console.log(`${out.ok ? 'OK' : 'ÉCHEC'} · ${requests} requête(s) · ${out.seen} produits lus · ${todo} à trier · ${out.nameIssues.length} différence(s) de noms`);
     if (!out.ok) process.exitCode = 1;
 }
-main().catch(e => { console.error(e); process.exitCode = 1; });
+main().catch(e => { console.error(e); annotate('error', 'ERREUR : ' + (e && e.message || e)); process.exitCode = 1; });
