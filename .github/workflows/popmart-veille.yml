@@ -1,0 +1,32 @@
+# Veille POP MART : chaque lundi, tools/popmart-sync.mjs lit popmart.com (7 requêtes au plus)
+# et écrit le résultat dans Firestore admin_private/popmart (onglet Catalogue de la page admin).
+# Installation : voir tools/POPMART.md (secret FIREBASE_SERVICE_ACCOUNT).
+name: Veille POP MART
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # lundi 6 h UTC (7 h en hiver à Paris)
+  workflow_dispatch: {}   # bouton « Run workflow » pour la lancer à la main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: popmart-veille
+  cancel-in-progress: false
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer firebase-admin
+        run: npm install --no-save --no-package-lock --no-audit --no-fund firebase-admin@12
+      - name: Lancer la veille
+        run: node tools/popmart-sync.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

@@ -172,6 +172,55 @@
             border: 1px solid var(--primary);
         }
 
+        /* Onglets de l'admin */
+        .admin-tabs { display: flex; gap: 0; border: 1px solid var(--color-border); background: var(--card-bg); margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; z-index: 20; }
+        .admin-tabs button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 18px; border: 0; background: none; color: var(--text-sub); font: 600 0.78rem var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; transition: background 0.2s, color 0.2s; }
+        .admin-tabs button + button { border-left: 1px solid var(--color-border); }
+        .admin-tabs button:hover { background: var(--color-sand); color: var(--text-main); }
+        .admin-tabs button[aria-selected="true"] { background: var(--color-dark); color: var(--color-light); }
+        .tab-badge { min-width: 18px; padding: 1px 6px; border-radius: 999px; background: var(--color-red); color: #fff; font-size: 0.68rem; letter-spacing: 0; }
+        .admin-tab[hidden] { display: none; }
+        @media (max-width: 640px) { .admin-tabs button { padding: 11px 12px; font-size: 0.7rem; letter-spacing: 0.03em; } }
+        /* Onglet Catalogue : veille POP MART (assets/admin-popmart.js) */
+        .pm-sub { font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text-sub); margin-left: 8px; font-size: 0.72rem; }
+        .pm-bad { color: var(--color-red); }
+        .pm-box { background: var(--card-bg); border: 1px solid var(--color-border); border-left: 3px solid var(--color-gold); padding: 14px 16px; font-size: 0.86rem; line-height: 1.55; margin-bottom: 18px; }
+        .pm-warn { border-left-color: var(--color-red); }
+        .pm-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 26px 0 10px; }
+        .pm-head h3 { margin: 0; font-size: 1rem; }
+        .pm-count { display: inline-block; min-width: 22px; text-align: center; padding: 1px 7px; border-radius: 999px; background: var(--color-sand); font-size: 0.75rem; }
+        .pm-hint { font-size: 0.76rem; color: var(--text-sub); }
+        .pm-empty { font-size: 0.85rem; color: var(--text-sub); margin: 0 0 6px; }
+        .pm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+        .pm-card { background: var(--card-bg); border: 1px solid var(--color-border); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .pm-card-top { display: flex; gap: 12px; align-items: flex-start; }
+        .pm-cover { width: 88px; height: 88px; object-fit: cover; background: var(--color-sand); flex-shrink: 0; }
+        .pm-title { font-weight: 700; color: var(--text-main); text-decoration: none; line-height: 1.35; display: block; margin-bottom: 4px; }
+        .pm-title:hover { text-decoration: underline; }
+        .pm-meta { font-size: 0.75rem; color: var(--text-sub); }
+        .pm-toys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
+        .pm-toys li { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; line-height: 1.3; min-width: 0; }
+        .pm-toys img, .pm-nophoto { width: 40px; height: 40px; object-fit: cover; background: var(--color-sand); flex-shrink: 0; display: block; }
+        .pm-toys em { font-style: normal; font-size: 0.66rem; color: var(--color-gold); font-weight: 700; text-transform: uppercase; }
+        .pm-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .pm-btn { background: none; border: 1px solid var(--color-border); color: var(--text-main); font: 600 0.7rem var(--font-sans); padding: 7px 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
+        .pm-btn:hover { border-color: var(--color-dark); }
+        .pm-link { background: none; border: 0; padding: 0; color: var(--text-sub); font: 600 0.72rem var(--font-sans); text-decoration: underline; cursor: pointer; }
+        .pm-known { font-size: 0.74rem; color: var(--text-sub); display: inline-flex; align-items: center; gap: 6px; }
+        .pm-known select { font: inherit; padding: 5px; max-width: 170px; }
+        .pm-form { border-top: 1px solid var(--color-border); padding-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .pm-fields { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
+        .pm-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 0.72rem; font-weight: 600; color: var(--text-sub); }
+        .pm-form input[type="text"] { font: 0.82rem var(--font-sans); padding: 6px 8px; border: 1px solid var(--color-border); background: var(--surface); color: var(--text-main); width: 100%; box-sizing: border-box; }
+        .pm-toyform { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        .pm-toyform th { text-align: left; font-weight: 600; color: var(--text-sub); padding: 0 4px 4px; }
+        .pm-toyform td { padding: 2px 4px; }
+        .pm-toyform td:first-child, .pm-toyform td:last-child, .pm-toyform th:first-child, .pm-toyform th:last-child { width: 56px; text-align: center; }
+        .pm-valid { margin: 0 0 12px; padding-left: 18px; font-size: 0.86rem; line-height: 1.8; }
+        .pm-id { font-size: 0.68rem; color: var(--text-sub); }
+        .pm-done { margin-top: 26px; font-size: 0.85rem; }
+        .pm-done summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
+        .pm-table { font-size: 0.8rem; margin-bottom: 12px; }
         .section-label { 
             font-size: 0.75rem; 
             font-weight: 800; 
@@ -384,6 +433,16 @@
             <p class="sync-line" id="sync-line" role="status" aria-live="polite">Chargement…</p>
         </div>
 
+        <!-- ================= ONGLETS (choix mémorisé, ancre #catalogue etc.) ================= -->
+        <nav class="admin-tabs" role="tablist" aria-label="Sections de l'admin">
+            <button type="button" role="tab" id="tabbtn-apercu" aria-controls="tab-apercu" aria-selected="true" data-tab="apercu"><span aria-hidden="true">📊</span> Aperçu<span class="tab-badge" id="tabbadge-apercu" hidden></span></button>
+            <button type="button" role="tab" id="tabbtn-membres" aria-controls="tab-membres" aria-selected="false" data-tab="membres"><span aria-hidden="true">👥</span> Membres & stats<span class="tab-badge" id="tabbadge-membres" hidden></span></button>
+            <button type="button" role="tab" id="tabbtn-communaute" aria-controls="tab-communaute" aria-selected="false" data-tab="communaute"><span aria-hidden="true">💬</span> Communauté<span class="tab-badge" id="tabbadge-communaute" hidden></span></button>
+            <button type="button" role="tab" id="tabbtn-catalogue" aria-controls="tab-catalogue" aria-selected="false" data-tab="catalogue"><span aria-hidden="true">🧸</span> Catalogue<span class="tab-badge" id="tabbadge-catalogue" hidden></span></button>
+            <button type="button" role="tab" id="tabbtn-reglages" aria-controls="tab-reglages" aria-selected="false" data-tab="reglages"><span aria-hidden="true">⚙️</span> Réglages<span class="tab-badge" id="tabbadge-reglages" hidden></span></button>
+        </nav>
+
+        <section class="admin-tab" role="tabpanel" id="tab-apercu" aria-labelledby="tabbtn-apercu">
         <!-- ================= POULS DU SITE ================= -->
         <div class="section-label">Pouls du site</div>
         <div class="kpi-grid pulse-grid">
@@ -432,6 +491,9 @@
             </div>
         </div>
 
+        </section>
+
+        <section class="admin-tab" role="tabpanel" id="tab-communaute" aria-labelledby="tabbtn-communaute" hidden>
         <!-- ================= FIL DE LA COMMUNAUTÉ (assets/feed.js, page communaute.html) ================= -->
         <div class="section-label">Fil de la communauté <a href="communaute.html" target="_blank" rel="noopener" class="feed-admin-link">voir la page ↗</a></div>
         <div class="admin-module feed-admin">
@@ -439,6 +501,9 @@
             <div class="module-content"><ul class="feed-list" id="feed-admin-list"></ul></div>
         </div>
 
+        </section>
+
+        <section class="admin-tab" role="tabpanel" id="tab-reglages" aria-labelledby="tabbtn-reglages" hidden>
         <!-- ================= OPTIONS DU SITE ================= -->
         <div class="section-label">Options du site</div>
         <form class="options-card" id="options-form">
@@ -468,7 +533,9 @@
             </div>
             <div class="opt-foot"><button type="submit" class="btn-calc">Enregistrer les options</button><span id="options-msg" role="status" aria-live="polite"></span></div>
         </form>
+        </section>
 
+        <section class="admin-tab" role="tabpanel" id="tab-membres" aria-labelledby="tabbtn-membres" hidden>
         <div class="section-label">Santé de la Base & Engagement</div>
         <div class="kpi-grid">
             <div class="kpi-card">
@@ -775,12 +842,56 @@
             </div>
 
         </div>
+        </section>
+
+        <section class="admin-tab" role="tabpanel" id="tab-catalogue" aria-labelledby="tabbtn-catalogue" hidden>
+            <!-- ================= CATALOGUE : veille POP MART + validation (assets/admin-popmart.js) ================= -->
+            <div class="section-label">Veille POP MART <span class="pm-sub" id="pm-status">Chargement…</span></div>
+            <div id="pm-root"><p class="pm-empty">Chargement de la veille…</p></div>
+        </section>
     </div>
 
     <div id="footer-placeholder"></div>
 
+    <script>
+        // Onglets : clic, flèches gauche/droite, choix mémorisé (localStorage) et ancre (#catalogue…)
+        (function () {
+            var KEY = 'HRN_ADMIN_TAB';
+            var btns = Array.prototype.slice.call(document.querySelectorAll('.admin-tabs [role="tab"]'));
+            function show(id, focus) {
+                var ok = btns.some(function (b) { return b.dataset.tab === id; });
+                if (!ok) id = 'apercu';
+                btns.forEach(function (b) {
+                    var on = b.dataset.tab === id;
+                    b.setAttribute('aria-selected', on);
+                    b.tabIndex = on ? 0 : -1;
+                    document.getElementById('tab-' + b.dataset.tab).hidden = !on;
+                    if (on && focus) b.focus();
+                });
+                try { localStorage.setItem(KEY, id); } catch (e) {}
+                if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+                document.dispatchEvent(new CustomEvent('admin-tab', { detail: id }));
+            }
+            window.showAdminTab = show;
+            // Les graphiques créés dans un onglet caché se redimensionnent quand on l'ouvre
+            document.addEventListener('admin-tab', function () { requestAnimationFrame(function () { if (window.Chart) Object.values(window.Chart.instances).forEach(function (c) { c.resize(); }); }); });
+            btns.forEach(function (b, i) {
+                b.addEventListener('click', function () { show(b.dataset.tab); });
+                b.addEventListener('keydown', function (e) {
+                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                    var n = btns[(i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length];
+                    show(n.dataset.tab, true); e.preventDefault();
+                });
+            });
+            var start = location.hash.slice(1);
+            if (!start) { try { start = localStorage.getItem(KEY) || ''; } catch (e) {} }
+            show(start || 'apercu');
+        })();
+    </script>
+
     <script type="module">
         import { app } from './assets/firebase.js';
+        import { initPopmart } from './assets/admin-popmart.js';
         import { db as sharedDb } from './assets/db.js';
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, getDocs, getDocsFromCache, getDoc, getDocFromCache, doc, setDoc, writeBatch, query, orderBy, limit, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -950,6 +1061,7 @@
                 document.getElementById('admin-panel').style.display = 'block';
                 await loadConfig();
                 loadFeedAdmin();
+                initPopmart(db, baseData);
                 await quickRender();
                 // Actualisation automatique (option) : tout est recalculé et publié dès l'ouverture
                 runAnalysis(config.autoRefresh === false);
