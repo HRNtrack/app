@@ -189,7 +189,7 @@ async function main() {
         if (!OFFLINE) {
             const robots = await get(`${BASE}/robots.txt`);
             for (const p of ['/us/collection/hirono', '/us/products/1/x'])
-                if (!robotsAllows(robots, p)) throw new Blocked(`robots.txt de popmart.com interdit maintenant ${p} : veille arrêtée`);
+                if (!robotsAllows(robots, p)) throw new Blocked(`robots.txt de popmart.com interdit maintenant ${p} : veille arrêtée. Début du robots.txt reçu : « ${String(robots).slice(0, 220)} »`);
         }
         const col = readCollection(await get(`${BASE}/us/collection/hirono`));
         out.total = col.total; out.seen = col.products.length;
