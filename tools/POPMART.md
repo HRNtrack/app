@@ -42,8 +42,8 @@ Essais sans réseau ni Firestore : `node tools/popmart-sync.mjs --offline tools/
 
 ## Trier dans l'admin (onglet Catalogue)
 
-- **Nouvelle série…** : nom de la série, préfixe des ID (proposé), figurines à garder, noms corrigés, case secrète. Puis **Valider**.
-- **Déjà au catalogue** : choisis la série. Le produit est relié à cette série, et ses noms seront vérifiés les semaines suivantes.
+- **Ajouter au catalogue…** : choisis **Dans une série existante** (ex. une spéciale ou un 200 % à ranger dans « Special 200% » : le préfixe des ID est repris de la série, et les figurines déjà présentes sont décochées) ou **Nouvelle série** (nom + préfixe proposé). Coche les figurines à garder, corrige les noms, la case secrète. Puis **Valider**.
+- **Déjà tout au catalogue** : rien à ajouter, toutes ses figurines y sont déjà. Choisis leur série : le produit sort de la liste, et ses noms seront comparés aux nôtres les semaines suivantes.
 - **Ignorer** : vêtements, coffrets, objets qu'on ne suit pas. Le produit ne réapparaît plus.
 - **Différences de noms** : « Faute chez nous » (le nom sera corrigé dans data.js) ou « C'est voulu ».
 - Tout se rattrape dans « Déjà au catalogue ou ignorés » → remettre à trier.

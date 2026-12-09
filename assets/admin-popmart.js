@@ -14,7 +14,7 @@ const fmtWhen = (iso) => iso ? new Date(iso).toLocaleString('fr-FR', { day: 'num
 const price = (v, c) => v == null ? '' : new Intl.NumberFormat('fr-FR', { style: 'currency', currency: c || 'USD' }).format(v);
 
 let db, catalog, state = null, review = { products: {}, names: {} }, series = [];
-const ui = { open: {} };   // cartes « Nouvelle série » ouvertes
+const ui = { open: {}, draft: {} };   // cartes « Ajouter au catalogue » ouvertes et leur brouillon
 
 export async function initPopmart(database, baseData) {
     db = database; catalog = baseData;
@@ -95,7 +95,7 @@ function render() {
         <div class="pm-head"><h3>Validées, à ajouter au catalogue <span class="pm-count">${b.validated.length + renames().length}</span></h3></div>
         ${b.validated.length || renames().length ? `
             <ul class="pm-valid">${b.validated.map(p => { const r = review.products[p.id]; const n = (r.toys || []).filter(t => t.include).length;
-                return `<li><strong>${esc(r.serie)}</strong> · ${n} figurine(s) · préfixe ${esc(r.prefix)} <button type="button" class="pm-link" data-act="reset" data-id="${esc(p.id)}">annuler</button></li>`; }).join('')}
+                return `<li>${r.mode === 'existing' ? 'Ajout à' : 'Nouvelle série'} <strong>${esc(r.serie)}</strong> · ${n} figurine(s) · préfixe ${esc(r.prefix)} <button type="button" class="pm-link" data-act="reset" data-id="${esc(p.id)}">annuler</button></li>`; }).join('')}
             ${renames().map(n => `<li>Corriger le nom <strong>${esc(n.ours)}</strong> → <strong>${esc(n.theirs)}</strong> (${esc(n.hrnId)})</li>`).join('')}</ul>
             <div class="pm-actions"><button type="button" class="btn-calc" data-act="export">Télécharger le fichier pour le catalogue</button>
                 <button type="button" class="pm-btn" data-act="added">Marquer comme ajoutées</button></div>
@@ -135,12 +135,72 @@ function cardTodo(p) {
             </div>
         </div>
         ${toysHtml(p.toys)}
-        ${open ? formNew(p, r) : `<div class="pm-actions">
-            <button type="button" class="btn-calc" data-act="new" data-id="${esc(p.id)}">Nouvelle série…</button>
-            <label class="pm-known">Déjà au catalogue :
-                <select data-act="known" data-id="${esc(p.id)}"><option value="">choisir la série</option>${series.map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
+        ${open ? formAdd(p) : `<div class="pm-actions">
+            <button type="button" class="btn-calc" data-act="new" data-id="${esc(p.id)}">Ajouter au catalogue…</button>
+            <label class="pm-known" title="Toutes ses figurines sont déjà dans le catalogue : rien à ajouter, le produit sort de la liste.">Déjà tout au catalogue :
+                <select data-act="known" data-id="${esc(p.id)}"><option value="">dans quelle série ?</option>${series.map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
             <button type="button" class="pm-btn" data-act="ignore" data-id="${esc(p.id)}">Ignorer</button></div>`}
     </article>`;
+}
+
+// Série du catalogue dont le nom apparaît dans le titre POP MART (la plus longue), sinon rien
+function matchSerie(title) {
+    const t = normName(title);
+    // On ne propose une série que si le titre ne dit rien de plus que son nom : une peluche, un pendentif,
+    // une coque… n'est pas la série de figurines du même nom
+    const FILLER = new Set(['hirono', 'series', 'figures', 'figure', 'figurine', 'figurines', 'x', 'collaboration', 'blind', 'box']);
+    const rest = (s) => (' ' + t + ' ').replace(' ' + normName(s) + ' ', ' ').trim().split(' ').filter(w => w && !FILLER.has(w));
+    return series.filter(s => s.length > 3 && (' ' + t + ' ').includes(' ' + normName(s) + ' ') && !rest(s).length)
+        .sort((a, b) => b.length - a.length)[0] || '';
+}
+const normName = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// Préfixe le plus utilisé dans une série existante (ex. « Special Plush Doll » → SPD)
+function seriePrefix(serie) {
+    const n = {};
+    for (const b of catalog) if (b.Serie === serie) { const k = String(b.ID).split('-')[0]; n[k] = (n[k] || 0) + 1; }
+    return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+}
+const inSerie = (serie, name) => catalog.some(b => b.Serie === serie && normName(b.Name) === normName(name));
+
+// Brouillon du formulaire : série existante ou nouvelle, figurines à garder
+function draftOf(p) {
+    if (ui.draft[p.id]) return ui.draft[p.id];
+    const r = review.products[p.id] || {};
+    const guess = matchSerie(p.title);
+    const mode = r.mode || (guess ? 'existing' : 'new');
+    const d = { mode, existing: r.mode === 'existing' ? r.serie : guess, newName: r.mode === 'new' ? r.serie : guessSerie(p.title), prefix: r.mode === 'new' ? r.prefix : '',
+        toys: r.toys || (p.toys || []).map(t => ({ name: t.name, secret: !!t.secret, include: true, photo: t.photo || '' })) };
+    return (ui.draft[p.id] = d);
+}
+
+function formAdd(p) {
+    const d = draftOf(p);
+    const existing = d.mode === 'existing';
+    const serie = existing ? d.existing : d.newName;
+    const prefix = existing ? seriePrefix(d.existing) : (d.prefix || guessPrefix(d.newName || 'NEW'));
+    const name = 'pm-mode-' + esc(p.id);
+    return `<div class="pm-form">
+        <div class="pm-modes" role="radiogroup" aria-label="Où ajouter ces figurines">
+            <label><input type="radio" name="${name}" data-f="mode" value="existing"${existing ? ' checked' : ''}> Dans une série existante</label>
+            <label><input type="radio" name="${name}" data-f="mode" value="new"${existing ? '' : ' checked'}> Nouvelle série</label>
+        </div>
+        <div class="pm-fields">
+            ${existing
+                ? `<label>Série<select data-f="existing"><option value="">choisir la série</option>${series.map(s => `<option${s === d.existing ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+                   <label>Préfixe des ID<input type="text" value="${esc(prefix || '—')}" readonly tabindex="-1" title="Celui déjà utilisé dans cette série"></label>`
+                : `<label>Nom de la série<input type="text" data-f="serie" value="${esc(serie)}" maxlength="60"></label>
+                   <label>Préfixe des ID<input type="text" data-f="prefix" value="${esc(prefix)}" maxlength="6" pattern="[A-Z0-9]{2,6}"></label>`}
+        </div>
+        <table class="pm-toyform"><thead><tr><th>Garder</th><th>Nom</th><th>Secrète</th></tr></thead><tbody>
+        ${d.toys.map((t, i) => { const dup = existing && d.existing && inSerie(d.existing, t.name);
+            return `<tr data-i="${i}" data-photo="${esc(safeUrl(t.photo))}"><td><input type="checkbox" data-f="include"${t.include && !dup ? ' checked' : ''}${dup ? ' disabled' : ''} aria-label="Garder"></td>
+            <td><input type="text" data-f="name" value="${esc(t.name)}" maxlength="80" aria-label="Nom">${dup ? '<span class="pm-dup">déjà dans la série</span>' : ''}</td>
+            <td><input type="checkbox" data-f="secret"${t.secret ? ' checked' : ''} aria-label="Secrète"></td></tr>`; }).join('')}
+        </tbody></table>
+        <div class="pm-actions"><button type="button" class="pm-btn" data-act="addtoy" data-id="${esc(p.id)}">+ figurine</button>
+            <button type="button" class="btn-calc" data-act="validate" data-id="${esc(p.id)}">Valider</button>
+            <button type="button" class="pm-link" data-act="cancel" data-id="${esc(p.id)}">annuler</button></div>
+    </div>`;
 }
 
 // Nom de série et préfixe d'ID proposés à partir du titre POP MART
@@ -155,25 +215,6 @@ function guessPrefix(serie) {
     for (const c of cands) if (c.length >= 3 && !used.has(c)) return c;
     for (let i = 2; i < 99; i++) if (!used.has(cands[0] + i)) return cands[0] + i;
     return 'NEW';
-}
-
-function formNew(p, r) {
-    const serie = r.serie || guessSerie(p.title);
-    const toys = r.toys || (p.toys || []).map(t => ({ name: t.name, secret: !!t.secret, include: true, photo: t.photo || '' }));
-    return `<div class="pm-form">
-        <div class="pm-fields">
-            <label>Nom de la série<input type="text" data-f="serie" value="${esc(serie)}" maxlength="60"></label>
-            <label>Préfixe des ID<input type="text" data-f="prefix" value="${esc(r.prefix || guessPrefix(serie))}" maxlength="6" pattern="[A-Z0-9]{2,6}"></label>
-        </div>
-        <table class="pm-toyform"><thead><tr><th>Garder</th><th>Nom</th><th>Secrète</th></tr></thead><tbody>
-        ${toys.map((t, i) => `<tr data-i="${i}" data-photo="${esc(safeUrl(t.photo))}"><td><input type="checkbox" data-f="include"${t.include ? ' checked' : ''} aria-label="Garder"></td>
-            <td><input type="text" data-f="name" value="${esc(t.name)}" maxlength="80" aria-label="Nom"></td>
-            <td><input type="checkbox" data-f="secret"${t.secret ? ' checked' : ''} aria-label="Secrète"></td></tr>`).join('')}
-        </tbody></table>
-        <div class="pm-actions"><button type="button" class="pm-btn" data-act="addtoy" data-id="${esc(p.id)}">+ figurine</button>
-            <button type="button" class="btn-calc" data-act="validate" data-id="${esc(p.id)}">Valider</button>
-            <button type="button" class="pm-link" data-act="cancel" data-id="${esc(p.id)}">annuler</button></div>
-    </div>`;
 }
 
 function namesTable(list, pending) {
@@ -201,14 +242,25 @@ function setProduct(id, value) {
     return save({ products: { [id]: value } });
 }
 
+// Lit le formulaire d'une carte et met à jour son brouillon
 function readForm(card) {
-    const toys = [...card.querySelectorAll('.pm-toyform tbody tr')].map(tr => ({
+    const d = ui.draft[card.dataset.id];
+    d.mode = card.querySelector('[data-f="mode"]:checked')?.value || d.mode;
+    const ex = card.querySelector('[data-f="existing"]'); if (ex) d.existing = ex.value;
+    const nn = card.querySelector('[data-f="serie"]'); if (nn) d.newName = nn.value.trim();
+    const px = card.querySelector('[data-f="prefix"]'); if (px) d.prefix = px.value.trim().toUpperCase();
+    d.toys = [...card.querySelectorAll('.pm-toyform tbody tr')].map(tr => ({
         name: tr.querySelector('[data-f="name"]').value.trim(),
         secret: tr.querySelector('[data-f="secret"]').checked,
-        include: tr.querySelector('[data-f="include"]').checked,
+        include: tr.querySelector('[data-f="include"]').checked || tr.querySelector('[data-f="include"]').disabled && d.toys[+tr.dataset.i]?.include,
         photo: tr.dataset.photo || ''
     })).filter(t => t.name);
-    return { serie: card.querySelector('[data-f="serie"]').value.trim(), prefix: card.querySelector('[data-f="prefix"]').value.trim().toUpperCase(), toys };
+    const existing = d.mode === 'existing';
+    const serie = existing ? d.existing : d.newName;
+    const prefix = existing ? seriePrefix(d.existing) : (d.prefix || guessPrefix(d.newName || 'NEW'));
+    // Les figurines déjà présentes dans la série choisie ne sont jamais exportées
+    const toys = d.toys.map(t => ({ ...t, include: t.include && !(existing && inSerie(serie, t.name)) }));
+    return { mode: d.mode, serie, prefix, toys };
 }
 
 async function onClick(e) {
@@ -217,19 +269,21 @@ async function onClick(e) {
     const id = b.dataset.id, act = b.dataset.act;
     const p = (state?.products || []).find(x => String(x.id) === String(id));
     if (act === 'new') { ui.open[id] = true; render(); return; }
-    if (act === 'cancel') { delete ui.open[id]; render(); return; }
+    if (act === 'cancel') { delete ui.open[id]; delete ui.draft[id]; render(); return; }
     if (act === 'addtoy') {
-        const f = readForm(b.closest('.pm-card'));
-        review.products[id] = { ...(review.products[id] || {}), ...f, toys: [...f.toys, { name: 'Nouvelle figurine', secret: false, include: true }] };
+        readForm(b.closest('.pm-card'));
+        ui.draft[id].toys.push({ name: 'Nouvelle figurine', secret: false, include: true });
         render(); return;
     }
     b.disabled = true;
     try {
         if (act === 'validate') {
             const f = readForm(b.closest('.pm-card'));
-            if (!f.serie || !/^[A-Z0-9]{2,6}$/.test(f.prefix) || !f.toys.some(t => t.include)) { alert('Il faut un nom de série, un préfixe (2 à 6 lettres ou chiffres) et au moins une figurine gardée.'); b.disabled = false; return; }
-            if (series.includes(f.serie) && !confirm(`La série « ${f.serie} » existe déjà dans le catalogue. Ajouter quand même ces figurines dedans ?`)) { b.disabled = false; return; }
-            delete ui.open[id];
+            if (!f.serie) { alert(f.mode === 'existing' ? 'Choisis la série où ajouter ces figurines.' : 'Il faut un nom de série.'); b.disabled = false; return; }
+            if (f.mode === 'new' && series.includes(f.serie)) { alert(`La série « ${f.serie} » existe déjà : choisis « Dans une série existante ».`); b.disabled = false; return; }
+            if (!/^[A-Z0-9]{2,6}$/.test(f.prefix)) { alert('Le préfixe des ID doit faire 2 à 6 lettres ou chiffres.'); b.disabled = false; return; }
+            if (!f.toys.some(t => t.include)) { alert(f.mode === 'existing' ? 'Aucune nouvelle figurine à ajouter : elles sont toutes déjà dans cette série. Utilise plutôt « Déjà tout au catalogue ».' : 'Garde au moins une figurine.'); b.disabled = false; return; }
+            delete ui.open[id]; delete ui.draft[id];
             await setProduct(id, { status: 'validated', title: p?.title || '', at: new Date().toISOString(), ...f });
         } else if (act === 'ignore') {
             await setProduct(id, { status: 'ignored', title: p?.title || '', at: new Date().toISOString() });
@@ -254,6 +308,8 @@ async function onClick(e) {
 }
 
 async function onChange(e) {
+    const f = e.target.closest('[data-f="mode"], [data-f="existing"]');
+    if (f) { const card = f.closest('.pm-card'); readForm(card); render(); card.ownerDocument.querySelector(`.pm-card[data-id="${CSS.escape(card.dataset.id)}"] [data-f="${f.dataset.f}"]${f.type === 'radio' ? ':checked' : ''}`)?.focus(); return; }
     const sel = e.target.closest('select[data-act="known"]');
     if (!sel || !sel.value) return;
     const p = (state?.products || []).find(x => String(x.id) === sel.dataset.id);
