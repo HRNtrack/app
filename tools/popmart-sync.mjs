@@ -49,16 +49,33 @@ async function get(url) {
     return text;
 }
 
-function robotsAllows(txt, p) {
-    let applies = false; const dis = [];
-    for (const raw of String(txt || '').split('\n')) {
+// Règles robots.txt (norme RFC 9309) : « * » = n'importe quels caractères, « $ » = fin d'adresse,
+// la règle la plus longue qui correspond gagne, et Allow l'emporte à longueur égale.
+// Renvoie la règle qui interdit l'adresse, ou null si elle est autorisée.
+function robotsBlockingRule(txt, p) {
+    const groups = []; let cur = null, lastWasAgent = false;
+    for (const raw of String(txt || '').split(/\r?\n/)) {
         const line = raw.replace(/#.*/, '').trim(); const m = line.match(/^([a-z-]+)\s*:\s*(.*)$/i);
         if (!m) continue;
         const k = m[1].toLowerCase(), v = m[2].trim();
-        if (k === 'user-agent') applies = v === '*' || /hrntrack/i.test(v);
-        else if (k === 'disallow' && applies && v) dis.push(v);
+        if (k === 'user-agent') {
+            if (!lastWasAgent) groups.push(cur = { agents: [], rules: [] });
+            cur.agents.push(v.toLowerCase()); lastWasAgent = true;
+        } else {
+            lastWasAgent = false;
+            if (cur && (k === 'allow' || k === 'disallow') && v) cur.rules.push({ allow: k === 'allow', path: v });
+        }
     }
-    return !dis.some(d => p.startsWith(d.replace(/\*.*$/, '')));
+    // Groupe qui nous vise nommément, sinon le groupe « * »
+    const mine = groups.filter(g => g.agents.some(a => a !== '*' && 'hrntrack-veille'.includes(a)));
+    const rules = (mine.length ? mine : groups.filter(g => g.agents.includes('*'))).flatMap(g => g.rules);
+    const toRe = (pat) => new RegExp('^' + pat.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\?\$$/, '$'));
+    let best = null;
+    for (const r of rules) {
+        if (!toRe(r.path).test(p)) continue;
+        if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)) best = r;
+    }
+    return best && !best.allow ? 'Disallow: ' + best.path : null;
 }
 
 // ------------------------------------------------------------------ lecture des pages
@@ -188,8 +205,10 @@ async function main() {
     try {
         if (!OFFLINE) {
             const robots = await get(`${BASE}/robots.txt`);
-            for (const p of ['/us/collection/hirono', '/us/products/1/x'])
-                if (!robotsAllows(robots, p)) throw new Blocked(`robots.txt de popmart.com interdit maintenant ${p} : veille arrêtée. Début du robots.txt reçu : « ${String(robots).slice(0, 220)} »`);
+            for (const p of ['/us/collection/hirono', '/us/products/1/x']) {
+                const rule = robotsBlockingRule(robots, p);
+                if (rule) throw new Blocked(`robots.txt de popmart.com interdit ${p} (règle « ${rule} ») : veille arrêtée`);
+            }
         }
         const col = readCollection(await get(`${BASE}/us/collection/hirono`));
         out.total = col.total; out.seen = col.products.length;
