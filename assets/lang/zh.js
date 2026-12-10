@@ -193,7 +193,8 @@ export default {
             sortRarity: "最稀有优先", sortPriority: "心愿单优先级",
             histTitle: "行情走势（6 个月）",
             histNone: "带日期的购买记录还不够，暂时无法绘制（至少需要 3 个价格）。",
-            ficheLink: "查看公开页面 ↗", ficheAria: "{name} 的公开页面", quickOwn: "已拥有：{name}", quickWish: "想要：{name}"
+            ficheLink: "查看公开页面 ↗", ficheAria: "{name} 的公开页面", quickOwn: "已拥有：{name}", quickWish: "想要：{name}",
+            savedTitle: "我的筛选", btnSaveFilter: "☆ 保存此筛选", saveFilterName: "筛选名称", btnSaveOk: "保存", btnSaveCancel: "取消", savedRemove: "删除筛选“{name}”", savedFull: "最多 8 个筛选：请先删除一个。", savedOk: "筛选已保存 ✓", savedErr: "暂时无法保存筛选。", savedHint: "一键恢复这些筛选和排序。",
         },
         donateurs: {
             footerAbout: "关于", lblGoalTitle: "当前目标", lblGoalTarget: "/", lblGoalDesc: "感谢你的支持！",

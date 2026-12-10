@@ -193,7 +193,8 @@ export default {
             sortRarity: "Seltenste zuerst", sortPriority: "Priorität auf der Wunschliste",
             histTitle: "Wertentwicklung (6 Monate)",
             histNone: "Noch nicht genug datierte Käufe, um diese Figur darzustellen (mindestens 3 Preise).",
-            ficheLink: "Öffentliche Seite ansehen ↗", ficheAria: "Öffentliche Seite von {name}", quickOwn: "Habe ich: {name}", quickWish: "Suche ich: {name}"
+            ficheLink: "Öffentliche Seite ansehen ↗", ficheAria: "Öffentliche Seite von {name}", quickOwn: "Habe ich: {name}", quickWish: "Suche ich: {name}",
+            savedTitle: "Meine Filter", btnSaveFilter: "☆ Diesen Filter speichern", saveFilterName: "Name des Filters", btnSaveOk: "Speichern", btnSaveCancel: "Abbrechen", savedRemove: "Filter „{name}“ löschen", savedFull: "Höchstens 8 Filter: lösche zuerst einen.", savedOk: "Filter gespeichert ✓", savedErr: "Der Filter konnte gerade nicht gespeichert werden.", savedHint: "Diese Filter und diese Sortierung mit einem Klick zurückholen.",
         },
         donateurs: {
             footerAbout: "Über uns", lblGoalTitle: "Aktuelles Ziel", lblGoalTarget: "von", lblGoalDesc: "Danke für deine Unterstützung!",

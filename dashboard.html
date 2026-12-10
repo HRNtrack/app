@@ -186,6 +186,21 @@
         .series-focus.on { display: inline; }
         .link-btn { background: none; border: none; padding: 0; color: var(--color-dark); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; display: none; }
         .link-btn.on { display: inline; }
+        /* Filtres enregistrés */
+        .saved-filters { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .saved-filters[hidden] { display: none; }
+        .saved-title { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-sub); }
+        .saved-list { display: flex; gap: 8px; flex-wrap: wrap; }
+        .saved-chip { display: inline-flex; align-items: stretch; border: 1px solid var(--color-border); background: var(--surface); }
+        .saved-chip.active { border-color: var(--color-gold); background: var(--color-gold-light); }
+        .saved-chip button { background: none; border: none; font: 600 0.74rem var(--font-sans); color: var(--text-main); cursor: pointer; padding: 6px 10px; }
+        .saved-chip .saved-del { padding: 6px 8px; color: var(--text-sub); border-left: 1px solid var(--color-border); }
+        .saved-chip .saved-del:hover { color: var(--color-red); }
+        .saved-chip button:focus-visible { outline: 2px solid var(--color-dark); outline-offset: -2px; }
+        .save-filter-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .save-filter-form[hidden] { display: none; }
+        .save-filter-form input { padding: 6px 10px; border: 1px solid var(--color-border); background: var(--surface); color: var(--text-main); font: 400 0.8rem var(--font-sans); min-width: 180px; outline: none; }
+        .save-filter-form input:focus { border-color: var(--color-dark); }
 
         /* --- GRILLE & CARTES --- */
         .collection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 18px; align-items: stretch; }
@@ -455,12 +470,24 @@
                 <button type="button" class="filter-btn" data-filter="doubles"><span data-t="filterDoubles">Doublons</span><span class="chip-count" id="count-doubles"></span></button>
                 <button type="button" class="filter-btn" data-filter="secrets"><span data-t="filterSecrets">Secrets</span><span class="chip-count" id="count-secrets"></span></button>
             </div>
+            <!-- Filtres enregistrés (users/{uid}.savedFilters) -->
+            <div class="saved-filters" id="saved-filters" role="group" aria-labelledby="saved-title" hidden>
+                <span class="saved-title" id="saved-title" data-t="savedTitle">Mes filtres</span>
+                <div class="saved-list" id="saved-list"></div>
+            </div>
         </div>
 
         <div class="result-bar" aria-live="polite">
             <span id="result-count"></span>
             <span class="series-focus" id="series-focus"></span>
             <button type="button" class="link-btn" id="btn-reset" data-t="btnReset">Réinitialiser</button>
+            <button type="button" class="link-btn" id="btn-save-filter" data-t="btnSaveFilter">☆ Enregistrer ce filtre</button>
+            <form class="save-filter-form" id="save-filter-form" hidden>
+                <label for="save-filter-name" class="sr-only" data-t="saveFilterName">Nom du filtre</label>
+                <input type="text" id="save-filter-name" maxlength="40" required autocomplete="off" enterkeyhint="done">
+                <button type="submit" class="filter-btn active" data-t="btnSaveOk">Enregistrer</button>
+                <button type="button" class="filter-btn" id="save-filter-cancel" data-t="btnSaveCancel">Annuler</button>
+            </form>
         </div>
 
         <div id="hirono-grid" class="collection-grid"></div>
@@ -602,7 +629,8 @@
                 rarityLine: "Possédée par {p} % des collectionneurs", rarityWanted: "recherchée par {p} %",
                 sortRarity: "Les plus rares d'abord", sortPriority: "Priorité de wishlist",
                 histTitle: "Évolution de la cote (6 mois)", histNone: "Pas encore assez d'achats datés pour tracer l'évolution de cette figurine (3 prix minimum).",
-                ficheLink: "Voir sa fiche publique ↗", ficheAria: "Page publique de {name}", quickOwn: "Je l'ai : {name}", quickWish: "Je la cherche : {name}"
+                ficheLink: "Voir sa fiche publique ↗", ficheAria: "Page publique de {name}", quickOwn: "Je l'ai : {name}", quickWish: "Je la cherche : {name}",
+                savedTitle: "Mes filtres", btnSaveFilter: "☆ Enregistrer ce filtre", saveFilterName: "Nom du filtre", btnSaveOk: "Enregistrer", btnSaveCancel: "Annuler", savedRemove: "Supprimer le filtre « {name} »", savedFull: "8 filtres au maximum : supprimez-en un d'abord.", savedOk: "Filtre enregistré ✓", savedErr: "Impossible d'enregistrer le filtre pour le moment.", savedHint: "Retrouvez ce tri et ces filtres en un clic."
             },
             en: {
                 kpiValue: "Estimated value", kpiCollection: "Figures", kpiDoubles: "Duplicates", kpiDoublesSub: "to trade",
@@ -619,7 +647,8 @@
                 rarityLine: "Owned by {p}% of collectors", rarityWanted: "wanted by {p}%",
                 sortRarity: "Rarest first", sortPriority: "Wishlist priority",
                 histTitle: "Market value trend (6 months)", histNone: "Not enough dated purchases yet to chart this figure (3 prices minimum).",
-                ficheLink: "See its public page ↗", ficheAria: "Public page of {name}", quickOwn: "I have it: {name}", quickWish: "I want it: {name}"
+                ficheLink: "See its public page ↗", ficheAria: "Public page of {name}", quickOwn: "I have it: {name}", quickWish: "I want it: {name}",
+                savedTitle: "My filters", btnSaveFilter: "☆ Save this filter", saveFilterName: "Filter name", btnSaveOk: "Save", btnSaveCancel: "Cancel", savedRemove: "Delete the “{name}” filter", savedFull: "8 filters at most: delete one first.", savedOk: "Filter saved ✓", savedErr: "Couldn't save the filter right now.", savedHint: "Get these filters and this sort back in one click."
             }
         };
         for (const lang of ['fr', 'en']) Object.assign(translations[lang], MORE_TEXT[lang]);
@@ -696,6 +725,7 @@
                 if (snap.exists()) {
                     const data = snap.data();
                     const cloudData = (data && Array.isArray(data.collection)) ? data.collection : [];
+                    savedFilters = Array.isArray(data.savedFilters) ? data.savedFilters.filter(x => x && typeof x.name === 'string').slice(0, 8) : [];
                     const savedById = new Map(cloudData.map(i => [i.ID, i]));
                     myCollection = baseData.map(baseItem => {
                         const savedItem = savedById.get(baseItem.ID);
@@ -891,7 +921,7 @@
         function sortItems(list, mode) {
             const name = (a, b) => (a.Name || '').localeCompare(b.Name || '');
             const serie = (a, b) => (a.Serie || '').localeCompare(b.Serie || '') || name(a, b);
-            const date = (i) => (i["Purchase date"] ? new Date(i["Purchase date"]).getTime() || 0 : 0);
+            const date = (i) => { const v = i["Purchase date"] || i.Added; return v ? new Date(v).getTime() || 0 : 0; };
             const paidEur = (i) => isOwned(i) ? toEur(paidOf(i), i.Currency) : 0;
             const prioRank = (i) => (String(i.Status) === 'Recherché' ? ({ high: 0, medium: 1, low: 2 }[i.Priority] ?? 3) : 4);
             const cmp = {
@@ -934,6 +964,9 @@
             } else focus.classList.remove('on');
             const changed = state.filter !== 'all' || state.serie !== 'all' || query || state.sort !== DEFAULT_STATE.sort;
             document.getElementById('btn-reset').classList.toggle('on', !!changed);
+            const known = savedFilters.some(sameAsState);
+            document.getElementById('btn-save-filter').classList.toggle('on', !!changed && !known && !!auth.currentUser && document.getElementById('save-filter-form').hidden);
+            renderSavedFilters();
 
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === state.filter));
             document.getElementById('search-wrapper').classList.toggle('has-text', !!state.q);
@@ -941,6 +974,70 @@
         }
         window.updateGrid = applyFilters;
         window.render = () => refreshAll();   // compatibilité
+
+        // ================================================================
+        // FILTRES ENREGISTRÉS : { name, filter, q, serie, sort } dans users/{uid}.savedFilters (8 au plus)
+        // ================================================================
+        let savedFilters = [];
+        const sameAsState = (x) => x.filter === state.filter && (x.q || '') === (state.q || '') && x.serie === state.serie && x.sort === state.sort;
+        function autoFilterName() {
+            const parts = [];
+            if (state.filter !== 'all') parts.push(t({ owned: 'filterOwned', wish: 'filterWish', missing: 'filterMissing', doubles: 'filterDoubles', secrets: 'filterSecrets' }[state.filter] || 'filterAll'));
+            if (state.serie !== 'all') parts.push(state.serie);
+            if (state.q) parts.push('« ' + state.q + ' »');
+            if (state.sort !== DEFAULT_STATE.sort || !parts.length) { const o = document.querySelector('#sort-order option[value="' + state.sort + '"]'); if (o) parts.push(o.textContent); }
+            return parts.join(' · ').slice(0, 40);
+        }
+        function renderSavedFilters() {
+            const box = document.getElementById('saved-filters');
+            box.hidden = !savedFilters.length;
+            document.getElementById('saved-list').innerHTML = savedFilters.map((x, i) =>
+                `<span class="saved-chip${sameAsState(x) ? ' active' : ''}"><button type="button" data-saved="${i}" aria-pressed="${sameAsState(x)}">${esc(x.name)}</button><button type="button" class="saved-del" data-saved-del="${i}" aria-label="${esc(fmtT('savedRemove', { name: x.name }))}">✕</button></span>`).join('');
+        }
+        async function storeSavedFilters() {
+            if (!auth.currentUser) return false;
+            try { await setDoc(doc(db, 'users', auth.currentUser.uid), { savedFilters }, { merge: true }); return true; }
+            catch (e) { console.error('Filtres :', e); hrnNotify(t('savedErr')); return false; }
+        }
+        document.getElementById('saved-list').addEventListener('click', async (e) => {
+            const del = e.target.closest('[data-saved-del]');
+            if (del) {
+                savedFilters.splice(Number(del.dataset.savedDel), 1);
+                applyFilters();
+                storeSavedFilters();
+                return;
+            }
+            const b = e.target.closest('[data-saved]');
+            if (!b) return;
+            const x = savedFilters[Number(b.dataset.saved)];
+            if (!x) return;
+            state = { ...DEFAULT_STATE, filter: x.filter, q: x.q || '', serie: x.serie, sort: x.sort };
+            if (state.serie !== 'all' && !myCollection.some(i => i.Serie === state.serie)) state.serie = 'all';   // série disparue du catalogue
+            document.getElementById('searchBar').value = state.q;
+            document.getElementById('filter-series').value = state.serie;
+            document.getElementById('sort-order').value = state.sort;
+            applyFilters();
+        });
+        const saveForm = document.getElementById('save-filter-form');
+        document.getElementById('btn-save-filter').addEventListener('click', () => {
+            if (savedFilters.length >= 8) { hrnNotify(t('savedFull'), 'info'); return; }
+            saveForm.hidden = false;
+            document.getElementById('btn-save-filter').classList.remove('on');
+            const input = document.getElementById('save-filter-name');
+            input.value = autoFilterName();
+            input.focus(); input.select();
+        });
+        document.getElementById('save-filter-cancel').addEventListener('click', () => { saveForm.hidden = true; applyFilters(); document.getElementById('btn-save-filter').focus(); });
+        saveForm.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); document.getElementById('save-filter-cancel').click(); } });
+        saveForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('save-filter-name').value.trim().slice(0, 40);
+            if (!name) return;
+            savedFilters = [...savedFilters.filter(x => !sameAsState(x)), { name, filter: state.filter, q: state.q || '', serie: state.serie, sort: state.sort }].slice(-8);
+            saveForm.hidden = true;
+            applyFilters();
+            if (await storeSavedFilters()) hrnNotify(t('savedOk'), 'success');
+        });
 
         window.setFilter = (type) => { state.filter = FILTERS[type] ? type : 'all'; applyFilters(); };
         window.resetFilters = () => {
