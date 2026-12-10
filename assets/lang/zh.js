@@ -364,6 +364,7 @@ export default {
             storyShowValue: "显示价值和价格", storyShare: "分享", storyDownload: "下载",
             storyHint: "从相册把图片添加到你的快拍。", storyHintShare: "「分享」可直接打开 Instagram 或其他应用。",
             storyErr: "图片生成失败，请重试。",
+            btnRecap: "🎁 我的 {y}", recapTitle: "我的 {y} 年", recapSub: "一张图看完你的 Hirono 年度回顾，可直接分享。", recapEmpty: "{y} 年还没有带日期的手办：在新手办上勾选“已拥有”（会自动记录日期），或填写购买日期。", recapShowValue: "显示价值", recapUndated: "{n} 款没有日期的手办未计入。",
             journalTitle: "收藏日记", journalEmpty: "为手办添加购买日期（收藏页面），就能填满你的日记。",
             journalSum: "自 {d} 起共 {n} 次购买", journalQty: "{n} 款", journalMore: "查看全部记录（还有 {n} 个月）", journalLess: "收起",
             journalUndated: "{n} 款没有购买日期的手办不会出现在日记中。",

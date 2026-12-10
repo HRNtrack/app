@@ -11,6 +11,7 @@ import { coteValue, trendOf } from './market.js';
 import { coteChartSvg } from './cote-chart.js';
 import { FIG_TEXT, figureKind, fill, aboutText } from './figure-text.js';
 import { formatMoney, refreshRates, displayCurrency } from './money.js';
+import { todayStr } from './collection-save.js';
 
 // Même version de data.js que la page (le générateur écrit figure-page.js?v=<version de data.js>)
 const dataVersion = new URL(import.meta.url).searchParams.get('v') || '';
@@ -209,6 +210,7 @@ async function saveMine(form) {
     btn.disabled = true; btn.textContent = t('saving'); msg.textContent = '';
     try {
         const price = parseFloat(form.price.value);
+        const prev = myItems.find(i => String(i.ID) === figId) || {};
         const clean = {
             ID: fig.ID,
             Status: status,
@@ -218,7 +220,10 @@ async function saveMine(form) {
             Currency: form.cur.value || 'EUR',
             'Purchase date': status === OWNED ? (form.date.value || '') : '',
             Note: form.note.value || '',
-            Priority: status === WISH ? form.prio.value : ''
+            Priority: status === WISH ? form.prio.value : '',
+            // Date d'ajout automatique : posée quand la figurine devient « possédée », retirée sinon
+            // (une figurine déjà possédée garde sa date, même vide : on ne date pas d'aujourd'hui un ancien ajout)
+            Added: status === OWNED ? (statusOf(prev) === OWNED ? (prev.Added || '') : todayStr()) : ''
         };
         // On relit la liste juste avant d'écrire : une modification faite ailleurs entre-temps n'est pas écrasée
         const ref = doc(db, 'users', currentUser.uid);

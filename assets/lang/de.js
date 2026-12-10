@@ -364,6 +364,7 @@ export default {
             storyShowValue: "Wert und Preise anzeigen", storyShare: "Teilen", storyDownload: "Herunterladen",
             storyHint: "Füge das Bild aus deiner Galerie zu deiner Story hinzu.", storyHintShare: "„Teilen“ öffnet Instagram oder andere Apps direkt.",
             storyErr: "Das Bild konnte nicht erstellt werden. Bitte versuche es erneut.",
+            btnRecap: "🎁 Mein Jahr {y}", recapTitle: "Mein Jahr {y}", recapSub: "Dein Hirono-Jahr in einem Bild, bereit zum Teilen.", recapEmpty: "Noch keine datierte Figur in {y}: Hake neue Figuren mit „Habe ich“ ab (sie werden automatisch datiert) oder trage deine Kaufdaten ein.", recapShowValue: "Wert anzeigen", recapUndated: "{n} Figur(en) ohne Datum werden nicht gezählt.",
             journalTitle: "Sammlungstagebuch", journalEmpty: "Füge deinen Figuren Kaufdaten hinzu (Seite Sammlung), um dein Tagebuch zu füllen.",
             journalSum: "{n} Käufe seit {d}", journalQty: "{n} Figur(en)", journalMore: "Ganzen Verlauf anzeigen ({n} weitere Monate)", journalLess: "Weniger anzeigen",
             journalUndated: "{n} Figur(en) ohne Kaufdatum erscheinen nicht im Tagebuch.",

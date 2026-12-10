@@ -97,10 +97,13 @@
             gap: 8px;
             transition: all 0.25s ease;
         }
-        .btn-story-action:hover { 
-            background: transparent; 
-            color: var(--color-dark); 
+        .btn-story-action:hover {
+            background: transparent;
+            color: var(--color-dark);
         }
+        /* « Mon année » : bouton doré */
+        .btn-story-action.btn-recap { background: var(--color-gold); border-color: var(--color-gold); color: #1a1a1a; }
+        .btn-story-action.btn-recap:hover { background: transparent; color: var(--text-main); }
 
         /* BANNIERE ANNONCE */
         .announcement-box {
@@ -472,6 +475,9 @@
             <button class="btn-story-action" onclick="window.exportStory()">
                 <span data-t="btnStory">Story Insta</span>
             </button>
+            <button class="btn-story-action btn-recap" id="btn-recap" onclick="window.exportRecap()">
+                <span id="btn-recap-label">🎁 Mon année</span>
+            </button>
             
             <button class="btn-story-action" id="btn-share-profile" onclick="window.copyPublicLink()">
                 <span data-t="btnShare">Partager ma Collection</span>
@@ -698,8 +704,8 @@
         import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         
         import { baseData, seriesBadges } from './data.js?v=2026-12-10-1';
-        import { computeCollectionStats, isSpecialSerie, computeValueHistory, computeJournal } from './assets/collection-stats.js';
-        import { drawStory, canvasToBlob } from './assets/story.js';
+        import { computeCollectionStats, isSpecialSerie, computeValueHistory, computeJournal, computeYearRecap } from './assets/collection-stats.js';
+        import { drawStory, drawRecap, canvasToBlob } from './assets/story.js';
         import { fetchRates, FALLBACK_RATES } from './assets/admin-stats.js';
         import { formatMoney, refreshRates, fromEur, toEur } from './assets/money.js';
         import { figureSlugs, figureHref } from './assets/figure-url.js';
@@ -728,6 +734,9 @@
             syncLangToggle(currentLang);
             const tr = translations[currentLang];
             document.querySelectorAll('[data-t]').forEach(el => { const key = el.getAttribute('data-t'); if(tr[key]) el.innerHTML = tr[key]; });
+            // « 🎁 Mon année 2026 » (en janvier : l'année qui vient de finir)
+            const now = new Date(), ry = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+            document.getElementById('btn-recap-label').textContent = String(tr.btnRecap || '🎁 {y}').replace('{y}', ry);
             updateAuthLabel(tr);
         }
         window.updateUIText = updateUIText;
@@ -784,6 +793,7 @@
                 storyShowValue: "Afficher la valeur et les prix", storyShare: "Partager", storyDownload: "Télécharger",
                 storyHint: "Ajoute l'image à ta story depuis ta galerie.", storyHintShare: "« Partager » ouvre directement Instagram ou tes autres applis.",
                 storyErr: "Impossible de créer l'image. Réessaie dans un instant.",
+                btnRecap: "🎁 Mon année {y}", recapTitle: "Mon année {y}", recapSub: "Ton année Hirono en une image, prête à partager.", recapEmpty: "Aucune figurine datée en {y} pour l'instant : cochez « Je l'ai » sur vos nouvelles figurines (elles sont datées automatiquement) ou ajoutez vos dates d'achat.", recapShowValue: "Afficher la valeur", recapUndated: "{n} figurine(s) sans date ne sont pas comptées.",
                 journalTitle: "Journal de collection", journalEmpty: "Ajoutez des dates d'achat à vos figurines (page Collection) pour voir votre journal se remplir.",
                 journalSum: "{n} achats depuis {d}", journalQty: "{n} figurine(s)", journalMore: "Afficher tout l'historique ({n} mois de plus)", journalLess: "Réduire",
                 journalUndated: "{n} figurine(s) sans date d'achat n'apparaissent pas dans le journal.",
@@ -832,6 +842,7 @@
                 storyShowValue: "Show value and prices", storyShare: "Share", storyDownload: "Download",
                 storyHint: "Add the image to your story from your gallery.", storyHintShare: "“Share” opens Instagram or your other apps directly.",
                 storyErr: "Could not create the image. Please try again.",
+                btnRecap: "🎁 My {y}", recapTitle: "My {y}", recapSub: "Your Hirono year in one image, ready to share.", recapEmpty: "No dated figure in {y} yet: tick “I have it” on your new figures (they're dated automatically) or add your purchase dates.", recapShowValue: "Show the value", recapUndated: "{n} figure(s) without a date are not counted.",
                 journalTitle: "Collection journal", journalEmpty: "Add purchase dates to your figures (Collection page) to fill your journal.",
                 journalSum: "{n} purchases since {d}", journalQty: "{n} figure(s)", journalMore: "Show full history ({n} more months)", journalLess: "Show less",
                 journalUndated: "{n} figure(s) without a purchase date are not shown in the journal.",
@@ -962,7 +973,7 @@
                     const byId = new Map(cloudData.map(i => [i.ID, i]));
                     myCollection = baseData.map(b => {
                         const saved = byId.get(b.ID);
-                        return saved ? { ...b, Status: saved.Status || b.Status, Quantity: saved.Quantity, "Purchase price": saved["Purchase price"], Currency: saved.Currency, "Purchase date": saved["Purchase date"], Condition: saved.Condition, Priority: saved.Priority } : { ...b };
+                        return saved ? { ...b, Status: saved.Status || b.Status, Quantity: saved.Quantity, "Purchase price": saved["Purchase price"], Currency: saved.Currency, "Purchase date": saved["Purchase date"], Condition: saved.Condition, Priority: saved.Priority, Added: saved.Added } : { ...b };
                     });
                 } catch (error) { myCollection = baseData.map(b => ({ ...b })); }
                 renderStats(myCollection);
@@ -1307,21 +1318,60 @@
                 dateText: new Date().toLocaleDateString((window.HRN_LOCALES[currentLang] || 'fr-FR'), { day: 'numeric', month: 'long', year: 'numeric' })
             };
         }
+        // « Mon année » : l'année en cours (en janvier, l'année qui vient de finir)
+        const RECAP_YEAR = (() => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); })();
+        let storyMode = 'story';
+        function recapData(showValue) {
+            const r = computeYearRecap(myCollection, RECAP_YEAR, communityPrices, rates);
+            const loc = (window.HRN_LOCALES[currentLang] || 'fr-FR');
+            const best = r.best.filter(b => b.cote > 0 || b.paid > 0);
+            const picks = (best.length ? best : (r.firstOfYear ? [r.firstOfYear] : []))
+                .map(x => ({ name: x.name, image: x.image, priceText: showValue && best.length ? eur(Math.max(x.cote, x.paid)) : '' }));
+            const value = r.value > 0 ? r.value : r.spent;
+            return { r, d: {
+                lang: currentLang, year: RECAP_YEAR, pseudo: storyPseudo, qty: r.qty, unique: r.unique, secrets: r.secrets,
+                seriesDone: r.seriesCompleted.length, favSerie: r.topSerie ? r.topSerie.serie : '',
+                monthText: r.busiestMonth ? new Date(RECAP_YEAR, r.busiestMonth.month, 15).toLocaleDateString(loc, { month: 'long' }) : '',
+                valueText: showValue && value > 0 ? eur(value) : '', valueIsSpent: !(r.value > 0),
+                picks, picksAreFirst: !best.length,
+                dateText: new Date().toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' })
+            } };
+        }
         async function renderStoryPreview() {
             const busy = document.getElementById('story-busy');
             busy.hidden = false; storyBlob = null;
             try {
                 const canvas = document.getElementById('story-canvas');
-                await drawStory(canvas, storyData(document.getElementById('story-show-value').checked));
+                const showValue = document.getElementById('story-show-value').checked;
+                if (storyMode === 'recap') await drawRecap(canvas, recapData(showValue).d);
+                else await drawStory(canvas, storyData(showValue));
                 storyBlob = await canvasToBlob(canvas);
             } catch (err) {
                 console.error(err);
                 hrnNotify(t('storyErr'));
             } finally { busy.hidden = true; }
         }
-        const storyFile = () => new File([storyBlob], `hrntrack-story-${new Date().toISOString().slice(0, 10)}.png`, { type: 'image/png' });
+        const storyFile = () => new File([storyBlob], storyMode === 'recap' ? `hrntrack-${RECAP_YEAR}.png` : `hrntrack-story-${new Date().toISOString().slice(0, 10)}.png`, { type: 'image/png' });
+        function setStoryMode(mode) {
+            storyMode = mode;
+            document.getElementById('story-modal-title').textContent = mode === 'recap' ? fmt('recapTitle', { y: RECAP_YEAR }) : t('storyTitle');
+            document.querySelector('#story-modal .story-sub').textContent = mode === 'recap' ? t('recapSub') : t('storySub');
+            document.querySelector('.story-opt span').textContent = mode === 'recap' ? t('recapShowValue') : t('storyShowValue');
+        }
+        window.exportRecap = async () => {
+            if (!lastStats) return;
+            const { r } = recapData(false);
+            if (!r.qty) { hrnNotify(fmt('recapEmpty', { y: RECAP_YEAR }), 'info'); return; }
+            setStoryMode('recap');
+            await openStoryModal();
+            if (r.undatedOwned) document.getElementById('story-hint').innerText += ' ' + fmt('recapUndated', { n: r.undatedOwned });
+        };
         window.exportStory = async () => {
             if (!lastStats) return;
+            setStoryMode('story');
+            await openStoryModal();
+        };
+        async function openStoryModal() {
             const modal = document.getElementById('story-modal');
             if (!modal.open) modal.showModal();
             const canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], 'x.png', { type: 'image/png' })] }));

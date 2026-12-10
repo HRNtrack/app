@@ -189,8 +189,9 @@ export function computeJournal(items, rates = { EUR: 1 }, now = new Date()) {
         if (!OWNED.has(String(item.Status || '').toLowerCase())) continue;
         const rawQty = parseInt(item.Quantity, 10);
         const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
-        const d = item['Purchase date'] ? new Date(item['Purchase date']) : null;
-        if (!d || isNaN(d) || d.getFullYear() < 2019 || d > now) { undated += qty; continue; }
+        // Date d'achat, sinon date d'ajout automatique (champ Added, posé quand la figurine devient « possédée »)
+        const d = itemDate(item);
+        if (!d || d.getFullYear() < 2019 || d > now) { undated += qty; continue; }
         const day = d.toISOString().slice(0, 10), key = day.slice(0, 7);
         const price = parseFloat(item['Purchase price']);
         const paid = Number.isFinite(price) && price > 0 ? toEur(price, item.Currency) * qty : 0;
@@ -210,4 +211,72 @@ export function computeJournal(items, rates = { EUR: 1 }, now = new Date()) {
             items: m.items.sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name))
         }));
     return { months, undated, firstKey: months.length ? months[months.length - 1].key : null };
+}
+
+/** Date d'une figurine possédée : date d'achat saisie, sinon date d'ajout automatique (Added). null si aucune. */
+export function itemDate(item) {
+    for (const k of ['Purchase date', 'Added']) {
+        const v = item && item[k];
+        if (!v) continue;
+        const d = new Date(String(v).length === 10 ? v + 'T12:00:00' : v);
+        if (!isNaN(d)) return d;
+    }
+    return null;
+}
+
+/**
+ * « Mon année » : bilan des figurines ajoutées pendant une année (date d'achat, sinon date d'ajout automatique).
+ * @param {Array<object>} items  catalogue fusionné avec la collection
+ * @param {number} year
+ * @param {Record<string, number>} cotes  cote communautaire en € par ID
+ * @param {Record<string, number>} rates  1 devise = X €
+ */
+export function computeYearRecap(items, year, cotes = {}, rates = { EUR: 1 }) {
+    const toEur = (p, cur) => p * (rates[String(cur || 'EUR').toUpperCase()] ?? 1);
+    const r = { year, qty: 0, unique: 0, spent: 0, value: 0, secrets: 0, undatedOwned: 0, topSerie: null, busiestMonth: null,
+        best: [], firstOfYear: null, seriesCompleted: [], months: Array(12).fill(0) };
+    const bySerie = new Map(), lastBySerie = new Map(), totalBySerie = new Map(), ownedBySerie = new Map();
+    const picks = [];
+    for (const item of items) {
+        const serie = item.Serie || '—';
+        totalBySerie.set(serie, (totalBySerie.get(serie) || 0) + 1);
+        if (!OWNED.has(String(item.Status || '').toLowerCase())) continue;
+        ownedBySerie.set(serie, (ownedBySerie.get(serie) || 0) + 1);
+        const rawQty = parseInt(item.Quantity, 10);
+        const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
+        const d = itemDate(item);
+        if (!d) { r.undatedOwned += qty; lastBySerie.set(serie, Infinity); continue; }
+        const prev = lastBySerie.get(serie);
+        if (prev !== Infinity && (!prev || d > prev)) lastBySerie.set(serie, d);
+        if (d.getFullYear() !== year) continue;
+        r.qty += qty; r.unique++;
+        r.months[d.getMonth()] += qty;
+        const secret = String(item['Secret Rare']).toLowerCase() === 'yes';
+        if (secret) r.secrets++;
+        const price = parseFloat(item['Purchase price']);
+        const paid = Number.isFinite(price) && price > 0 ? toEur(price, item.Currency) : 0;
+        r.spent += paid * qty;
+        const cote = Number(cotes[item.ID]) || 0;
+        r.value += cote * qty;
+        bySerie.set(serie, (bySerie.get(serie) || 0) + qty);
+        picks.push({ id: String(item.ID), name: item.Name, serie, image: item.Image, secret, cote, paid, day: d.toISOString().slice(0, 10) });
+    }
+    if (bySerie.size) {
+        const [serie, qty] = [...bySerie].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+        r.topSerie = { serie, qty };
+    }
+    const m = r.months.indexOf(Math.max(...r.months));
+    if (r.qty) r.busiestMonth = { month: m, qty: r.months[m] };
+    picks.sort((a, b) => a.day.localeCompare(b.day));
+    r.firstOfYear = picks[0] || null;
+    // Plus belles trouvailles : cote (ou prix payé), les secrètes d'abord à égalité
+    r.best = picks.slice().sort((a, b) => Math.max(b.cote, b.paid) - Math.max(a.cote, a.paid) || Number(b.secret) - Number(a.secret)).slice(0, 3);
+    // Séries régulières terminées cette année : toutes possédées et la dernière ajoutée cette année
+    for (const [serie, total] of totalBySerie) {
+        if (isSpecialSerie(serie) || ownedBySerie.get(serie) !== total) continue;
+        const last = lastBySerie.get(serie);
+        if (last instanceof Date && last.getFullYear() === year) r.seriesCompleted.push(serie);
+    }
+    r.spent = Math.round(r.spent); r.value = Math.round(r.value);
+    return r;
 }

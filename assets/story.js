@@ -244,3 +244,106 @@ export async function drawStory(canvas, d) {
 export function canvasToBlob(canvas) {
     return new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('export')), 'image/png'));
 }
+
+// ================================================================
+// « MON ANNÉE » : récap de l'année en image 1080 × 1920 (même style que la story)
+// ================================================================
+const RECAP_TEXT = {
+    fr: { kicker: 'MON ANNÉE HIRONO', added: 'figurines ajoutées', addedOne: 'figurine ajoutée', unique: '{n} différentes', secrets: 'Secrètes trouvées', done: 'Séries terminées',
+        fav: 'Série préférée', month: 'Mois le plus fou', value: 'Valeur des ajouts', spent: 'Dépensé', best: 'MES PLUS BELLES TROUVAILLES', first: 'MA PREMIÈRE DE L\'ANNÉE', footer: 'Suis ta collection sur' },
+    en: { kicker: 'MY HIRONO YEAR', added: 'figures added', addedOne: 'figure added', unique: '{n} unique', secrets: 'Secrets found', done: 'Series completed',
+        fav: 'Favorite series', month: 'Busiest month', value: 'Value added', spent: 'Spent', best: 'MY BEST FINDS', first: 'MY FIRST OF THE YEAR', footer: 'Track yours on' },
+    es: { kicker: 'MI AÑO HIRONO', added: 'figuras añadidas', addedOne: 'figura añadida', unique: '{n} distintas', secrets: 'Secretas encontradas', done: 'Series terminadas',
+        fav: 'Serie favorita', month: 'Mes más intenso', value: 'Valor añadido', spent: 'Gastado', best: 'MIS MEJORES HALLAZGOS', first: 'MI PRIMERA DEL AÑO', footer: 'Sigue tu colección en' },
+    de: { kicker: 'MEIN HIRONO-JAHR', added: 'Figuren hinzugefügt', addedOne: 'Figur hinzugefügt', unique: '{n} verschiedene', secrets: 'Secrets gefunden', done: 'Serien komplett',
+        fav: 'Lieblingsserie', month: 'Stärkster Monat', value: 'Wert der Neuzugänge', spent: 'Ausgegeben', best: 'MEINE BESTEN FUNDE', first: 'MEINE ERSTE DES JAHRES', footer: 'Verfolge deine Sammlung auf' },
+    zh: { kicker: '我的 HIRONO 年度回顾', added: '款新手办', addedOne: '款新手办', unique: '{n} 款不同', secrets: '找到的隐藏款', done: '集齐的系列',
+        fav: '最爱系列', month: '最疯狂的月份', value: '新增价值', spent: '花费', best: '我的年度最佳', first: '我的年度第一款', footer: '记录你的收藏：' }
+};
+
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {object} d { lang, year, pseudo, qty, unique, secrets, seriesDone, favSerie, monthText, valueText (ou ''), valueIsSpent, picks:[{name,image,priceText}], picksAreFirst, dateText }
+ */
+export async function drawRecap(canvas, d) {
+    const L = RECAP_TEXT[d.lang] || RECAP_TEXT.en;
+    const LS = TEXT[d.lang] || TEXT.en;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    try { await Promise.all(['400', '600', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))); } catch (e) { /* police système */ }
+    const [logo, ...pickImgs] = await Promise.all([loadImage(LOGO), ...d.picks.map(p => loadImage(p.image))]);
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, C.bg1); bg.addColorStop(1, C.bg2);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const glow = (x, y, r, color) => {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    };
+    glow(900, 520, 640, 'rgba(198,168,117,0.22)');
+    glow(140, 1180, 600, 'rgba(127,166,90,0.18)');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+
+    if (logo) drawContain(ctx, logo, W / 2 - 130, 40, 260, 150);
+    fitText(ctx, L.kicker, W / 2, 245, 900, 30, 600, C.gold, 20, 8);
+    // Année en très grand, en dégradé
+    ctx.font = `800 250px ${FONT}`;
+    const yg = ctx.createLinearGradient(W / 2 - 330, 0, W / 2 + 330, 0);
+    yg.addColorStop(0, C.green); yg.addColorStop(1, C.gold);
+    ctx.fillStyle = yg; ctx.fillText(String(d.year), W / 2, 490);
+    fitText(ctx, d.pseudo || LS.collector, W / 2, 580, 940, 56, 800, C.text, 36);
+
+    // Le grand chiffre
+    fitText(ctx, String(d.qty), W / 2, 790, 900, 190, 800, C.text, 120);
+    fitText(ctx, d.qty === 1 ? L.addedOne : L.added, W / 2, 860, 900, 44, 600, C.text, 28);
+    fitText(ctx, L.unique.replace('{n}', d.unique), W / 2, 912, 900, 30, 400, C.sub, 22);
+
+    // 4 tuiles
+    const tiles = [
+        { v: String(d.secrets), l: L.secrets, c: C.gold },
+        { v: String(d.seriesDone), l: L.done, c: C.green },
+        { v: d.favSerie || '—', l: L.fav, c: C.text, small: true },
+        d.valueText ? { v: d.valueText, l: d.valueIsSpent ? L.spent : L.value, c: C.text } : { v: d.monthText || '—', l: L.month, c: C.text, small: true }
+    ];
+    const tw = 456, th = 170, gx = 24, top = 980, left = (W - tw * 2 - gx) / 2;
+    tiles.forEach((t, i) => {
+        const x = left + (i % 2) * (tw + gx), y = top + Math.floor(i / 2) * (th + gx);
+        roundRect(ctx, x, y, tw, th, 28);
+        ctx.fillStyle = C.faint; ctx.fill();
+        ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
+        fitText(ctx, t.v, x + tw / 2, y + (t.small ? 86 : 94), tw - 40, t.small ? 44 : 66, 800, t.c, 24);
+        fitText(ctx, t.l.toUpperCase(), x + tw / 2, y + 138, tw - 40, 24, 600, C.sub, 16, 2);
+    });
+
+    // Trouvailles
+    if (d.picks.length) {
+        fitText(ctx, d.picksAreFirst ? L.first : L.best, W / 2, 1420, 900, 26, 600, C.gold, 18, 6);
+        const n = d.picks.length, cw = 292, cg = 24, cl = (W - (cw * n + cg * (n - 1))) / 2, ctop = 1445;
+        d.picks.forEach((p, i) => {
+            const x = cl + i * (cw + cg);
+            roundRect(ctx, x, ctop, cw, 215, 24);
+            ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+            ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
+            if (pickImgs[i]) {
+                ctx.save(); roundRect(ctx, x, ctop, cw, 215, 24); ctx.clip();
+                drawContain(ctx, pickImgs[i], x + 20, ctop + 12, cw - 40, 191);
+                ctx.restore();
+            }
+            fitText(ctx, p.name, x + cw / 2, ctop + 253, cw - 10, 24, 600, C.text, 18);
+            if (p.priceText) fitText(ctx, p.priceText, x + cw / 2, ctop + 287, cw - 10, 26, 800, C.gold, 18);
+        });
+    }
+
+    ctx.font = `400 28px ${FONT}`;
+    const foot = L.footer + ' ', site = 'hrntrack.app';
+    const fw = ctx.measureText(foot).width;
+    ctx.font = `800 28px ${FONT}`;
+    const sw = ctx.measureText(site).width;
+    ctx.textAlign = 'left';
+    ctx.font = `400 28px ${FONT}`; ctx.fillStyle = C.sub; ctx.fillText(foot, W / 2 - (fw + sw) / 2, 1800);
+    ctx.font = `800 28px ${FONT}`; ctx.fillStyle = C.text; ctx.fillText(site, W / 2 - (fw + sw) / 2 + fw, 1800);
+    ctx.textAlign = 'center';
+    fitText(ctx, d.dateText, W / 2, 1838, 600, 20, 400, 'rgba(168,164,155,0.7)');
+    return canvas;
+}

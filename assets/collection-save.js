@@ -6,6 +6,11 @@ import { syncPublicProfile } from './public-profile.js';
 
 export const OWNED = 'Possédé', WISH = 'Recherché', NONE = 'No status';
 
+/** Date du jour (AAAA-MM-JJ, heure locale) : date d'ajout automatique d'une figurine possédée (champ Added) */
+export function todayStr(now = new Date()) {
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
 /** Statut normalisé d'une entrée de collection */
 export function statusOf(item) {
     const s = String((item && item.Status) || '').toLowerCase();
@@ -25,8 +30,8 @@ export function toggleStatus(list, id, act) {
     const item = idx >= 0 ? { ...out[idx] } : { ID: id };
     const st = statusOf(item);
     if (act === 'own') {
-        if (st === OWNED) item.Status = NONE;
-        else { item.Status = OWNED; item.Quantity = Math.max(1, parseInt(item.Quantity, 10) || 1); item.Priority = ''; }
+        if (st === OWNED) { item.Status = NONE; item.Added = ''; }
+        else { item.Status = OWNED; item.Quantity = Math.max(1, parseInt(item.Quantity, 10) || 1); item.Priority = ''; item.Added = item.Added || todayStr(); }
     } else if (act === 'wish') {
         if (st === WISH) { item.Status = NONE; item.Priority = ''; }
         else item.Status = WISH;
@@ -46,7 +51,8 @@ export function cleanCollection(list) {
         Currency: item.Currency || "EUR",
         "Purchase date": item["Purchase date"] || "",
         Note: item.Note ?? item.Notes ?? "",
-        Priority: item.Priority || ""
+        Priority: item.Priority || "",
+        Added: item.Added || ""   // date d'ajout automatique (quand la figurine passe à « possédée »)
     }));
 }
 
