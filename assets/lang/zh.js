@@ -3,7 +3,7 @@
 export default {
     common: {
         navHome: "首页", navCollection: "收藏", navStats: "统计", navTrade: "交换", navMarket: "行情", navCommunity: "社区", tabFeed: "动态", tabFeedSub: "最新加入", tabTradeSub: "寻找交换", tabMarketSub: "手办行情",
-        searchOpen: "🔎 搜索手办", navDonors: "捐赠", navSeries: "全部系列", navContact: "联系", navSupport: "请喝咖啡", navReleases: "网站更新", skipLink: "跳到主要内容",
+        h1Collection: "我的 Hirono 收藏", h1Stats: "我的统计", h1Account: "我的账户", searchOpen: "🔎 搜索手办", navDonors: "捐赠", navSeries: "全部系列", navContact: "联系", navSupport: "请喝咖啡", navReleases: "网站更新", skipLink: "跳到主要内容",
         authLogin: "登录", authAccount: "我的账户", authDesc: "把你的收藏保存到云端。",
         btnLogin: "登录", btnRegister: "创建账户（邮箱）", btnCancel: "取消", btnGoogle: "使用 Google 继续", btnForgot: "忘记密码？",
         footerDesc: "管理、估值并集齐你的 Hirono 手办收藏的好帮手。",

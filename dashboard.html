@@ -391,7 +391,8 @@
         <button class="btn-login-big" onclick="window.toggleAuthModal()" data-t="deniedBtn">Se connecter maintenant</button>
     </div>
 
-    <div id="main-container" class="container">
+    <div id="main-container" class="container" role="main">
+        <h1 class="sr-only" data-t="h1Collection">Ma collection Hirono</h1>
         <div class="announcement-box" data-dismiss-id="cotes" hidden>
             <div class="announcement-icon">📣</div>
             <div class="announcement-content">
@@ -949,6 +950,8 @@
             if (!(query && state.sort === 'serie_asc')) sortItems(list, state.sort);
 
             if (list.length) grid.replaceChildren(...list.map(i => cards.get(i.ID)).filter(Boolean));
+            // Les premières photos sont visibles tout de suite : chargées sans attendre (la première en priorité)
+            list.slice(0, 8).forEach((i, n) => { const img = cards.get(i.ID)?.querySelector('.card-media img'); if (img) { img.loading = 'eager'; if (n === 0) img.fetchPriority = 'high'; } });
             else grid.innerHTML = `<div class="empty-state"><strong>${esc(t('msgNoResults'))}</strong>${esc(t('msgNoResultsHint'))}</div>`;
 
             // Barre de résultats

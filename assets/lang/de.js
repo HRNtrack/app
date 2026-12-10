@@ -3,7 +3,7 @@
 export default {
     common: {
         navHome: "Startseite", navCollection: "Sammlung", navStats: "Statistiken", navTrade: "Tauschbörse", navMarket: "Markt", navCommunity: "Community", tabFeed: "Feed", tabFeedSub: "Die neuesten Zugänge", tabTradeSub: "Einen Tausch finden", tabMarketSub: "Die Figurenpreise",
-        searchOpen: "🔎 Figur suchen", navDonors: "Spenden", navSeries: "Alle Serien", navContact: "Kontakt", navSupport: "Ein Kaffee", navReleases: "Neues auf der Seite", skipLink: "Zum Inhalt springen",
+        h1Collection: "Meine Hirono-Sammlung", h1Stats: "Meine Statistiken", h1Account: "Mein Konto", searchOpen: "🔎 Figur suchen", navDonors: "Spenden", navSeries: "Alle Serien", navContact: "Kontakt", navSupport: "Ein Kaffee", navReleases: "Neues auf der Seite", skipLink: "Zum Inhalt springen",
         authLogin: "Anmelden", authAccount: "Mein Konto", authDesc: "Speichere deine Sammlung in der Cloud.",
         btnLogin: "Anmelden", btnRegister: "Konto erstellen (E-Mail)", btnCancel: "Abbrechen", btnGoogle: "Weiter mit Google", btnForgot: "Passwort vergessen?",
         footerDesc: "Das Tool, um deine Hirono-Figurensammlung zu verwalten, zu bewerten und zu vervollständigen.",

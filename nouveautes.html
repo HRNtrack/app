@@ -253,7 +253,7 @@
 
     <script src="assets/header.js" data-auth-label="navAccount"></script>
 
-    <div class="container">
+    <div class="container" id="main" role="main">
         <h1 class="hero-title" data-t="pageTitle">Dernières Sorties</h1>
         <div class="hero-subtitle" data-t="pageSub">Les nouveautés Hirono les plus récentes.</div>
         <div class="push-box">
@@ -535,6 +535,7 @@
                     ? 'New figures are loading. Please refresh the page (Ctrl+F5).'
                     : 'Les nouvelles figurines arrivent. Actualisez la page (Ctrl+F5).'}</p>`;
             });
+            root.querySelectorAll('.card-img').forEach((img, n) => { if (n < 6) { img.loading = 'eager'; if (n === 0) img.fetchPriority = 'high'; } });
         }
 
         function renderSection(elementId, items) {
@@ -571,7 +572,7 @@
                     <a class="card-open" href="${escAttr(fiche)}" aria-label="${escAttr(item.name)}"></a>
                     <span class="card-badge">${badge}</span>
                     <div class="card-img-wrapper">
-                        <img src="${item.img}" class="card-img" alt="" loading="lazy">
+                        <img src="${item.img}" class="card-img" alt="" loading="lazy" decoding="async" width="300" height="300">
                     </div>
                     <div class="card-name" style="${secretStyle}">${item.name}</div>
                     <div class="card-serie">${item.serie}</div>
