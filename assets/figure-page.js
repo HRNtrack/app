@@ -165,6 +165,7 @@ function renderMine() {
                 <a href="dashboard.html?focus=${encodeURIComponent(figId)}">${escH(t('openInCollection'))}</a>
                 <p class="mine-msg" role="status" aria-live="polite"></p>
             </div>
+            ${st === OWNED && it.Added ? `<p class="mine-added">${escH(fill(t('addedOn'), { d: new Date(it.Added + 'T12:00:00').toLocaleDateString(loc(), { day: 'numeric', month: 'long', year: 'numeric' }) }))}</p>` : ''}
         </form>`;
     box.hidden = false;
     const form = $('mine-form');

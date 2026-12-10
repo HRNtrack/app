@@ -190,3 +190,4 @@ body {
 .serie-card small { font-size: 0.7rem; color: var(--text-sub); }
 .serie-card-progress { font-style: normal; font-size: 0.7rem; font-weight: 700; color: var(--color-green); }
 @media (max-width: 767px) { .serie-cards { grid-template-columns: 1fr; } }
+.mine-added { margin: 0; font-size: 0.72rem; color: var(--text-sub); }
