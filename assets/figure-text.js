@@ -28,7 +28,20 @@ export const FIG_TEXT = {
         aboutSerie: "{name} est une figurine Hirono{secret} de la série {serie}, éditée par POP MART. La série compte {n} figurines, dont {k} secrète(s). Avec HRNtrack, ajoutez-la à votre collection ou à votre wishlist, suivez sa cote calculée par la communauté et trouvez des collectionneurs pour l'échanger.",
         aboutSpecial: "{name} est une édition Hirono de la catégorie {serie}{secret}, éditée par POP MART. Avec HRNtrack, ajoutez-la à votre collection ou à votre wishlist, suivez sa cote calculée par la communauté et trouvez des collectionneurs pour l'échanger.",
         secretWord: " secrète", secretSpecial: " (version secrète)",
-        method: "Cote : prix médian payé par les collectionneurs HRNtrack qui ont renseigné un prix, hors valeurs aberrantes, converti en euros. Rareté : part des collectionneurs HRNtrack qui possèdent ou recherchent la figurine. Aucune donnée personnelle n'est publiée."
+        method: "Cote : prix médian payé par les collectionneurs HRNtrack qui ont renseigné un prix, hors valeurs aberrantes, converti en euros. Rareté : part des collectionneurs HRNtrack qui possèdent ou recherchent la figurine. Aucune donnée personnelle n'est publiée.",
+        // Pages de série (/serie/*.html)
+        crumbSeries: "Séries", seriePageOpen: "Toute la série sur une page →",
+        setCoteLabel: "Cote de la série complète", setCoteHint: "Somme des cotes des {n} figurines.", setCoteMissing: "{m} figurine(s) sans cote : non comptée(s).",
+        progressTitle: "Ma progression", progressText: "{o} / {n} figurines", progressDone: "Série complète ! 🎉", progressLeft: "Il vous en manque {m}.",
+        progressLogin: "Connectez-vous pour cocher vos figurines et suivre votre progression.", btnLoginShort: "Se connecter",
+        btnOwnAll: "✓ Je les ai toutes", ownAllConfirm: "Marquer les {m} figurine(s) manquante(s) comme possédée(s) ?",
+        quickOwn: "Je l'ai", quickWish: "Je la cherche", quickAria: "{name} : {act}", quickSaved: "Enregistré ✓",
+        figListTitle: "Les figurines",
+        serieAbout: "La série {serie} est une série de figurines Hirono éditée par POP MART. Elle compte {n} figurines, dont {k} secrète(s) : {names}. Avec HRNtrack, cochez celles que vous avez, ajoutez les autres à votre wishlist et suivez la cote de chacune.",
+        specialAbout: "{serie} regroupe {n} éditions Hirono de POP MART, dont {k} secrète(s). Avec HRNtrack, cochez celles que vous avez, ajoutez les autres à votre wishlist et suivez la cote de chacune.",
+        allSeriesTitle: "Toutes les séries Hirono", allSeriesIntro: "{s} séries et éditions, {n} figurines au catalogue. Choisissez une série pour voir toutes ses figurines, leur cote et cocher celles que vous avez.",
+        groupSerie: "Séries", groupSpecial: "Éditions spéciales et limitées", groupAccessory: "Accessoires",
+        cardCount: "{n} figurines", cardSecrets: "{k} secrète(s)"
     },
     en: {
         mineTitle: "My collection", stNone: "Not mine", stOwned: "I have it", stWish: "I want it", stLegend: "Status",
@@ -57,7 +70,19 @@ export const FIG_TEXT = {
         aboutSerie: "{name} is a{secret} Hirono figure from the {serie} series by POP MART. The series has {n} figures, including {k} secret(s). With HRNtrack, add it to your collection or wishlist, follow its community market value and find collectors to trade with.",
         aboutSpecial: "{name} is a Hirono edition from the {serie} category{secret}, by POP MART. With HRNtrack, add it to your collection or wishlist, follow its community market value and find collectors to trade with.",
         secretWord: " secret", secretSpecial: " (secret version)",
-        method: "Value: median price paid by HRNtrack collectors who entered a price, outliers excluded, converted to US dollars. Rarity: share of HRNtrack collectors who own or want the figure. No personal data is published."
+        method: "Value: median price paid by HRNtrack collectors who entered a price, outliers excluded, converted to US dollars. Rarity: share of HRNtrack collectors who own or want the figure. No personal data is published.",
+        crumbSeries: "Series", seriePageOpen: "The whole series on one page →",
+        setCoteLabel: "Full set value", setCoteHint: "Sum of the values of the {n} figures.", setCoteMissing: "{m} figure(s) without a value: not counted.",
+        progressTitle: "My progress", progressText: "{o} / {n} figures", progressDone: "Set complete! 🎉", progressLeft: "{m} to go.",
+        progressLogin: "Sign in to tick your figures and follow your progress.", btnLoginShort: "Sign in",
+        btnOwnAll: "✓ I have them all", ownAllConfirm: "Mark the {m} missing figure(s) as owned?",
+        quickOwn: "I have it", quickWish: "I want it", quickAria: "{name}: {act}", quickSaved: "Saved ✓",
+        figListTitle: "The figures",
+        serieAbout: "{serie} is a Hirono figure series by POP MART. It has {n} figures, including {k} secret(s): {names}. With HRNtrack, tick the ones you have, add the others to your wishlist and follow the value of each one.",
+        specialAbout: "{serie} brings together {n} Hirono editions by POP MART, including {k} secret(s). With HRNtrack, tick the ones you have, add the others to your wishlist and follow the value of each one.",
+        allSeriesTitle: "All Hirono series", allSeriesIntro: "{s} series and editions, {n} figures in the catalog. Pick a series to see all its figures, their value and tick the ones you have.",
+        groupSerie: "Series", groupSpecial: "Special and limited editions", groupAccessory: "Accessories",
+        cardCount: "{n} figures", cardSecrets: "{k} secret(s)"
     }
 };
 
@@ -70,6 +95,19 @@ export function figureKind(serie) {
 
 /** Remplit un modèle « {clé} » */
 export const fill = (tpl, vars) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+
+/** Paragraphe « À propos » d'une page de série */
+export function serieAboutText(T, { serie, list }) {
+    const isS = (f) => String(f['Secret Rare']).toLowerCase() === 'yes';
+    const k = list.filter(isS).length;
+    if (figureKind(serie) !== 'serie') return fill(T.specialAbout, { serie, n: list.length, k });
+    return fill(T.serieAbout, { serie, n: list.length, k, names: list.map(f => f.Name + (isS(f) ? ' (★)' : '')).join(', ') });
+}
+
+/** Adresse de la page d'une série (relative à la racine du site) */
+export const serieSlug = (serie) => String(serie || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/&/g, ' and ').replace(/%/g, ' pct').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'serie';
+export const serieHref = (serie) => `serie/${serieSlug(serie)}.html`;
 
 /** Paragraphe « À propos » dans la langue du dictionnaire T */
 export function aboutText(T, { name, serie, secret, kind, count, secrets }) {
