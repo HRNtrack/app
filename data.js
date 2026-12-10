@@ -373,7 +373,8 @@
         { "ID": "BESS-AUS", "Name": "Auspice", "Serie": "Between Places Scented Sachet", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-AUS.webp" },
         { "ID": "BESS-BLT", "Name": "Black Tent", "Serie": "Between Places Scented Sachet", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-BLT.webp" },
         { "ID": "BESS-VER", "Name": "Verge", "Serie": "Between Places Scented Sachet", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-VER.webp" },
-        { "ID": "BESS-STI", "Name": "The Still", "Serie": "Between Places Scented Sachet", "Secret Rare": "Yes", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-STI.webp" }
+        { "ID": "BESS-STI", "Name": "The Still", "Serie": "Between Places Scented Sachet", "Secret Rare": "Yes", "Status": "No status", "Image": "https://hrntrack.app/image/BESS-STI.webp" },
+        { "ID": "SPE-CAS", "Name": "Casa Batlló", "Serie": "Special 200%", "Secret Rare": "No", "Status": "No status", "Image": "https://hrntrack.app/image/SPE-CAS.webp" }
 ]
 
 // ================================================================
