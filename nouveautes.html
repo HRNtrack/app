@@ -322,6 +322,7 @@
         import { UPCOMING } from './assets/upcoming.js';
         import { figureSlugs, figureHref } from './assets/figure-url.js';
         import { saveCollection, toggleStatus } from './assets/collection-save.js';
+        import { DEFAULT_SECTIONS, DEFAULT_TAG, RELEASES_DOC, cleanSections } from './assets/new-releases.js';
         // Page publique de chaque figurine (bouton ↗ des cartes)
         let ficheSlugs = null;
         const ficheOf = (id) => { ficheSlugs = ficheSlugs || figureSlugs(baseData); const sl = ficheSlugs.get(String(id)); return sl ? figureHref(sl) : ''; };
@@ -338,45 +339,30 @@
         // Chaque section liste des ID de data.js (nom, image, série et secret
         // sont lus automatiquement dans le catalogue).
         // ================================================================
-        const NEW_SECTIONS = [
-            {
-                title: { fr: "Hirono × Casa Batlló (200 %)", en: "Hirono × Casa Batlló (200%)" },
-                tag: { fr: "NOUVEAU", en: "NEW" },
-                ids: ["SPE-CAS"]
-            },
-            {
-                title: { fr: "Série Between Places", en: "Between Places Series" },
-                tag: { fr: "NOUVEAU", en: "NEW" },
-                ids: ["BETP-AUS", "BETP-WIN", "BETP-BLT", "BETP-DEE", "BETP-VER", "BETP-PEA", "BETP-STI"]
-            },
-            {
-                title: { fr: "Between Places Mini Bag", en: "Between Places Mini Bag" },
-                tag: { fr: "NOUVEAU", en: "NEW" },
-                ids: ["BEMB-VER", "BEMB-WIN", "BEMB-DEE", "BEMB-BLT", "BEMB-AUS", "BEMB-PEA", "BEMB-STI"]
-            },
-            {
-                title: { fr: "Between Places Scented Sachet", en: "Between Places Scented Sachet" },
-                tag: { fr: "NOUVEAU", en: "NEW" },
-                ids: ["BESS-WIN", "BESS-DEE", "BESS-PEA", "BESS-AUS", "BESS-BLT", "BESS-VER", "BESS-STI"]
-            }
-        ];
-
+        // Sections réglées dans Admin → Catalogue → « Page Nouveautés » (assets/new-releases.js)
         const catalogById = new Map(baseData.map(b => [b.ID, b]));
-        const sections = NEW_SECTIONS.map(section => ({
+        const buildSections = (list) => list.map(section => ({
             ...section,
-            items: section.ids.map(id => {
-                const b = catalogById.get(id);
-                if (!b) { console.warn("Nouveautés : ID absent de data.js :", id); return null; }
-                return { id: b.ID, name: b.Name, serie: b.Serie, img: b.Image, isSecret: b["Secret Rare"] === "Yes" };
-            }).filter(Boolean)
-        }));
-        const newReleases = sections.flatMap(s => s.items);
+            tag: section.tag && (section.tag.fr || section.tag.en) ? section.tag : DEFAULT_TAG,
+            // Une figurine pas encore dans data.js est cachée (elle apparaît dès que sa ligne est collée)
+            items: section.ids.map(id => catalogById.get(id)).filter(Boolean)
+                .map(b => ({ id: b.ID, name: b.Name, serie: b.Serie, img: b.Image, isSecret: b["Secret Rare"] === "Yes" }))
+        })).filter(s => s.items.length);
+        let sections = buildSections(DEFAULT_SECTIONS);
+        // Réglages de l'admin : attendus 1,2 s au plus avant le premier affichage, puis appliqués dès qu'ils arrivent
+        let gridsShown = false;
+        const releasesReady = getDoc(doc(db, ...RELEASES_DOC)).then(snap => {
+            const list = snap.exists() ? cleanSections(snap.data().sections) : null;
+            if (!list) return;
+            sections = buildSections(list);
+            if (gridsShown) renderGrids();
+        }).catch(e => console.warn("Nouveautés : réglages non lus, liste par défaut", e));
 
         let userCollection = [];
         let currentUser = null;
 
         const translations = withCommon({
-            fr: {                 navAccount: "Mon Compte",                navNew: "Nouveautés",                pageTitle: "Dernières Sorties",                pageSub: "Les nouveautés Hirono les plus récentes.",                btnAdd: "Ajouter",                 btnOwned: "Possédé",                 btnWish: "Recherché",                 btnSave: "Enregistrer",                btnClose: "Fermer",                lblStatus: "Statut",                optNone: "Non possédé",                optOwned: "Dans ma collection",                optWish: "Wishlist",                lblCondition: "Condition",                condUnknown: "Inconnu",                condMint: "Neuf (Mint)",                condGood: "Bon",                condFair: "Moyen",                condDamaged: "Abimé",                lblQty: "Quantité",                lblPrice: "Prix",                lblDate: "Date d'achat",                lblNotes: "Notes", ficheAria: "Page publique de {name}", quickOwn: "Je l'ai : {name}", quickWish: "Je la cherche : {name}", alertErr: "Erreur : "                },            en: {                 navAccount: "My Account",                navNew: "New Releases",                pageTitle: "Latest Releases",                pageSub: "The most recent Hirono releases.",                btnAdd: "Add",                 btnOwned: "Owned",                 btnWish: "Wishlist",                 btnSave: "Save",                btnClose: "Close",                lblStatus: "Status",                optNone: "Not owned",                optOwned: "In collection",                optWish: "Wishlist",                lblCondition: "Condition",                condUnknown: "Unknown",                condMint: "Mint",                condGood: "Good",                condFair: "Fair",                condDamaged: "Damaged",                lblQty: "Quantity",                lblPrice: "Price",                lblDate: "Purchase Date",                lblNotes: "Notes", ficheAria: "Public page of {name}", quickOwn: "I have it: {name}", quickWish: "I want it: {name}", alertErr: "Error: "                }        });
+            fr: {                 emptyReleases: "Pas de nouveauté pour le moment.", navAccount: "Mon Compte",                navNew: "Nouveautés",                pageTitle: "Dernières Sorties",                pageSub: "Les nouveautés Hirono les plus récentes.",                btnAdd: "Ajouter",                 btnOwned: "Possédé",                 btnWish: "Recherché",                 btnSave: "Enregistrer",                btnClose: "Fermer",                lblStatus: "Statut",                optNone: "Non possédé",                optOwned: "Dans ma collection",                optWish: "Wishlist",                lblCondition: "Condition",                condUnknown: "Inconnu",                condMint: "Neuf (Mint)",                condGood: "Bon",                condFair: "Moyen",                condDamaged: "Abimé",                lblQty: "Quantité",                lblPrice: "Prix",                lblDate: "Date d'achat",                lblNotes: "Notes", ficheAria: "Page publique de {name}", quickOwn: "Je l'ai : {name}", quickWish: "Je la cherche : {name}", alertErr: "Erreur : "                },            en: {                 emptyReleases: "No new releases right now.", navAccount: "My Account",                navNew: "New Releases",                pageTitle: "Latest Releases",                pageSub: "The most recent Hirono releases.",                btnAdd: "Add",                 btnOwned: "Owned",                 btnWish: "Wishlist",                 btnSave: "Save",                btnClose: "Close",                lblStatus: "Status",                optNone: "Not owned",                optOwned: "In collection",                optWish: "Wishlist",                lblCondition: "Condition",                condUnknown: "Unknown",                condMint: "Mint",                condGood: "Good",                condFair: "Fair",                condDamaged: "Damaged",                lblQty: "Quantity",                lblPrice: "Price",                lblDate: "Purchase Date",                lblNotes: "Notes", ficheAria: "Public page of {name}", quickOwn: "I have it: {name}", quickWish: "I want it: {name}", alertErr: "Error: "                }        });
         
         let currentLang = localStorage.getItem('HRN_LANG') || 'fr';
         function t(key) { return translations[currentLang]?.[key] || key; }
@@ -510,6 +496,8 @@
                 userCollection = [];
             }
             
+            await Promise.race([releasesReady, new Promise(r => setTimeout(r, 1200))]);
+            gridsShown = true;
             window.updateUI();
             document.body.classList.add('auth-ready');
         });
@@ -519,6 +507,7 @@
         function renderGrids() {
             const root = document.getElementById('release-sections');
             if (!root) return;
+            if (!sections.length) { root.innerHTML = `<p style="color:var(--color-text-sub);">${esc(t('emptyReleases'))}</p>`; return; }
             root.innerHTML = sections.map((s, i) => `
                 <div class="release-section">
                     <div class="section-header">

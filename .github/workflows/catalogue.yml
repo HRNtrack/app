@@ -1,0 +1,75 @@
+# Robot « Catalogue » : à chaque envoi sur main (par exemple une ligne collée dans data.js depuis GitHub) :
+#   1. vérifie data.js (ID uniques, champs remplis, fichier lisible) et la syntaxe de tous les scripts du site ;
+#      une virgule oubliée entre deux lignes de data.js est ajoutée toute seule ;
+#   2. si data.js est faux, le remet à sa version précédente (le site reste en état de marche) et s'arrête en rouge ;
+#   3. si data.js a changé : nouvelle version ?v= dans les pages, pages des figurines et des séries, sitemap ;
+#   4. publie ces fichiers (commit « Robot catalogue »).
+# Les envois du robot ne relancent pas le robot. Lancement à la main : Actions → Catalogue → Run workflow.
+name: Catalogue
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BEFORE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # tout l'historique (33 Mo) : comparaison avec l'envoi précédent et pull --rebase sans souci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Préparer
+        run: |
+          git config user.name "HRNtrack robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Vérifier data.js et les scripts
+        id: check
+        run: node tools/check-site.mjs --repair
+
+      - name: data.js faux → remis à la version précédente
+        if: failure() && steps.check.outputs.data == 'bad'
+        run: |
+          if ! git cat-file -e "$BEFORE:data.js" 2>/dev/null; then echo "::error::Pas de version précédente de data.js à remettre."; exit 1; fi
+          git show "$BEFORE:data.js" > "$RUNNER_TEMP/prev-data.js"
+          node tools/check-site.mjs --data "$RUNNER_TEMP/prev-data.js"
+          cp "$RUNNER_TEMP/prev-data.js" data.js
+          git commit -am "Robot catalogue : data.js remis à la version précédente (la dernière modification contenait une erreur, voir l'onglet Actions)"
+          git pull --rebase --quiet origin main
+          git push
+          echo "::error::data.js contenait une erreur : il a été remis à sa version précédente. Corrige la ligne puis colle-la de nouveau."
+          exit 1
+
+      - name: Pages des figurines et des séries
+        run: |
+          changed=no
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -n "$(git status --porcelain data.js)" ]; then changed=yes
+          elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then changed=yes
+          elif ! git diff --quiet "$BEFORE" HEAD -- data.js; then changed=yes; fi
+          echo "data.js changé : $changed"
+          if [ "$changed" = "yes" ]; then
+            node tools/data-version.mjs
+            node tools/build-figures.mjs
+          fi
+
+      - name: Publier
+        run: |
+          git add -A data.js ./*.html figurine serie sitemap.xml
+          if git diff --cached --quiet; then echo "Rien à publier."; exit 0; fi
+          git commit -m "Robot catalogue : pages des figurines et des séries, sitemap, version de data.js"
+          git pull --rebase --quiet origin main
+          git push

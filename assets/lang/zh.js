@@ -259,7 +259,7 @@ export default {
             method: "计算方法：每个行情都是填写了价格的收藏家所付价格的中位数，剔除异常值，并按欧洲央行汇率换算为欧元。稀有度表示拥有（或寻找）该手办的 HRNtrack 收藏家比例。不会公开任何个人数据。"
         },
         nouveautes: {
-            navAccount: "我的账户", navNew: "新品", pageTitle: "最新发售", pageSub: "最新的 Hirono 新品。",
+            emptyReleases: "暂时没有新品。", navAccount: "我的账户", navNew: "新品", pageTitle: "最新发售", pageSub: "最新的 Hirono 新品。",
             btnAdd: "添加", btnOwned: "已拥有", btnWish: "心愿单", btnSave: "保存", btnClose: "关闭",
             lblStatus: "状态", optNone: "未拥有", optOwned: "已收藏", optWish: "心愿单",
             lblCondition: "品相", condUnknown: "未知", condMint: "全新", condGood: "良好", condFair: "一般", condDamaged: "有损坏",

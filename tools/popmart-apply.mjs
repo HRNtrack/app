@@ -19,24 +19,16 @@ const crlf = src.includes('\r\n'); src = src.replace(/\r\n/g, '\n');
 const ids = new Set(baseData.map(b => b.ID));
 const q = (s) => JSON.stringify(String(s));
 
-// ID = PRÉFIXE-CODE, CODE tiré du nom (3 lettres du mot principal, comme HPO-LUN, TAM-BOUND…), unique
-function makeId(prefix, name) {
-    const words = name.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/)
-        .filter(w => w && !['THE', 'A', 'AN', 'OF', 'AND', 'DE', 'LE', 'LA'].includes(w));
-    const main = words[0] || 'FIG';
-    const tries = [main.slice(0, 3), main.slice(0, 4), main.slice(0, 3) + (words[1] || '').slice(0, 1), main.slice(0, 6)];
-    for (const t of tries) if (t.length >= 3 && !ids.has(`${prefix}-${t}`)) return `${prefix}-${t}`;
-    for (let i = 2; i < 100; i++) if (!ids.has(`${prefix}-${main.slice(0, 3)}${i}`)) return `${prefix}-${main.slice(0, 3)}${i}`;
-    throw new Error('ID impossible pour ' + name);
-}
+const { makeId: makeIdIn, catalogLine, PASTE_MARK } = await import(pathToFileURL(path.join(ROOT, 'assets/catalog-line.js')).href);
+const makeId = (prefix, name) => makeIdIn(prefix, name, ids);
 
 const added = [], renamed = [], warnings = [];
 for (const p of input.products || []) {
     if (!/^[A-Z0-9]{2,6}$/.test(p.prefix || '')) { warnings.push(`préfixe invalide pour ${p.serie} : ${p.prefix}`); continue; }
     for (const t of p.toys || []) {
         if (baseData.some(b => b.Serie === p.serie && b.Name.toLowerCase() === t.name.toLowerCase())) { warnings.push(`déjà au catalogue : ${t.name} (${p.serie})`); continue; }
-        const id = makeId(p.prefix, t.name); ids.add(id);
-        added.push({ id, line: `        { "ID": ${q(id)}, "Name": ${q(t.name)}, "Serie": ${q(p.serie)}, "Secret Rare": "${t.secret ? 'Yes' : 'No'}", "Status": "No status", "Image": "https://hrntrack.app/image/${id}.webp" }`, serie: p.serie, name: t.name, photo: t.photo });
+        const id = t.id && !ids.has(t.id) && t.id.startsWith(p.prefix + '-') ? t.id : makeId(p.prefix, t.name); ids.add(id);
+        added.push({ id, line: catalogLine({ id, name: t.name, serie: p.serie, secret: t.secret }), serie: p.serie, name: t.name, photo: t.photo });
     }
 }
 for (const r of input.renames || []) {
@@ -48,12 +40,13 @@ for (const r of input.renames || []) {
     renamed.push(r);
 }
 
-// Insertion à la fin de baseData (avant le « ] » qui ferme la liste)
+// Insertion juste au-dessus du repère « COLLE ICI » (sinon avant le « ] » qui ferme la liste)
 if (added.length) {
-    const end = src.indexOf('\n]\n');
+    const mark = src.indexOf(PASTE_MARK);
+    const end = mark >= 0 ? src.lastIndexOf('\n', mark) : src.indexOf('\n]\n');
     if (end < 0) throw new Error('fin de baseData introuvable dans data.js');
     const before = src.slice(0, end).replace(/\s*$/, '');
-    src = (before.endsWith(',') ? before : before + ',') + '\n' + added.map(a => a.line).join(',\n') + src.slice(end);
+    src = (before.endsWith(',') ? before : before + ',') + '\n' + added.map(a => a.line).join('\n') + src.slice(end);
 }
 
 console.log(`\n${added.length} figurine(s) à ajouter, ${renamed.length} nom(s) à corriger${warnings.length ? `, ${warnings.length} avertissement(s)` : ''}\n`);
@@ -69,7 +62,7 @@ const newSeries = [...new Set(added.map(a => a.serie))].filter(s => !baseData.so
 console.log(`  1. Photos du site en WebP dans image/ : ${added.map(a => a.id + '.webp').join(', ') || '—'}`);
 console.log('     (les photos POP MART ont un décor et leur appartiennent : seulement comme référence)');
 if (newSeries.length) console.log(`  2. Icône de badge dans seriesBadges (data.js) pour : ${newSeries.join(', ')}`);
-console.log('  3. NEW_SECTIONS dans nouveautes.html, puis le ?v= de data.js à changer');
-console.log('  4. node tools/build-figures.mjs (pages figurines + sitemap)');
+console.log('  3. Nouveautés : Admin → Catalogue → « Page Nouveautés » (plus de code à changer)');
+console.log('  4. Le robot GitHub « Catalogue » refait les pages, le sitemap et le ?v= après le push');
 console.log('  5. Journal releases.html, référencement, git fetch puis push');
-console.log('  6. Admin → Catalogue → « Marquer comme ajoutées »');
+console.log('  6. L\'admin passe les séries en « ajoutées » toute seule quand leurs ID sont dans data.js');

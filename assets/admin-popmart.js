@@ -1,8 +1,11 @@
 // HRNtrack — onglet « Catalogue » de la page admin : veille POP MART + validation.
 // Les données viennent de tools/popmart-sync.mjs (tâche GitHub hebdomadaire) qui écrit admin_private/popmart.
 // Les décisions de l'admin sont dans admin_private/popmart_review (lecture/écriture admin seulement).
-// Ensuite : « Télécharger le fichier pour le catalogue » → node tools/popmart-apply.mjs <fichier> (voir tools/POPMART.md).
+// Ensuite : « Copier les lignes » → coller dans data.js sur GitHub (le robot « Catalogue » fait le reste),
+// ou « Télécharger le fichier pour le catalogue » → node tools/popmart-apply.mjs <fichier> (voir tools/POPMART.md).
 import { doc, getDoc, setDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { makeId, catalogLine, badgeLine } from './catalog-line.js';
+import { addReleaseSection } from './admin-releases.js';
 
 const STATE = ['admin_private', 'popmart'];
 const REVIEW = ['admin_private', 'popmart_review'];
@@ -32,6 +35,7 @@ async function load() {
         state = a.exists() ? a.data() : null;
         const r = b.exists() ? b.data() : {};
         review = { products: r.products || {}, names: r.names || {} };
+        await settle();
     } catch (e) {
         status.textContent = '';
         document.getElementById('pm-root').innerHTML = `<div class="pm-box pm-warn"><strong>Veille illisible</strong> (${esc(e.code || e.message)}).
@@ -39,6 +43,39 @@ async function load() {
         return;
     }
     render();
+}
+
+// ------------------------------------------------------------------ ID et lignes de data.js
+const catalogIds = () => new Set(catalog.map(b => b.ID));
+const keptToys = (r) => (r.toys || []).filter(t => t.include);
+
+// Donne un ID à chaque figurine gardée, sans doublon avec le catalogue ni avec les autres séries validées
+function assignIds(r, exceptId) {
+    const used = catalogIds();
+    for (const [pid, o] of Object.entries(review.products)) if (pid !== exceptId && o.status === 'validated') for (const t of keptToys(o)) if (t.id) used.add(t.id);
+    for (const t of keptToys(r)) { if (!t.id || used.has(t.id) && !catalog.some(b => b.ID === t.id && b.Name === t.name)) t.id = makeId(r.prefix, t.name, used); used.add(t.id); }
+    return r;
+}
+// Lignes à coller dans data.js (et la ligne du badge pour une nouvelle série)
+function linesOf(r) {
+    const lines = keptToys(r).filter(t => !catalogIds().has(t.id)).map(t => catalogLine({ id: t.id, name: t.name, serie: r.serie, secret: t.secret }));
+    const badge = r.mode === 'new' && !catalog.some(b => b.Serie === r.serie) ? badgeLine(r.serie) : '';
+    return { lines, badge };
+}
+const inCatalog = (r) => keptToys(r).length > 0 && keptToys(r).every(t => t.id && catalog.some(b => b.ID === t.id));
+
+// À l'ouverture : ID donnés aux anciennes validations, et séries dont toutes les lignes sont dans data.js → « ajoutées »
+async function settle() {
+    const patch = { products: {}, names: {} };
+    for (const [pid, r] of Object.entries(review.products)) {
+        if (r.status !== 'validated') continue;
+        if (keptToys(r).some(t => !t.id)) { assignIds(r, pid); patch.products[pid] = r; }
+        if (inCatalog(r)) { r.status = 'added'; r.addedAt = new Date().toISOString(); patch.products[pid] = r; }
+    }
+    for (const n of renames()) if (catalog.some(b => b.ID === n.hrnId && b.Name === n.theirs)) { review.names[n.key] = 'done'; patch.names[n.key] = 'done'; }
+    if (Object.keys(patch.products).length || Object.keys(patch.names).length) {
+        try { await setDoc(doc(db, ...REVIEW), { ...patch, updatedAt: new Date().toISOString() }, { merge: true }); } catch (e) { console.warn('Veille : mise à jour automatique impossible', e); }
+    }
 }
 
 // ------------------------------------------------------------------ classement
@@ -94,12 +131,20 @@ function render() {
 
         <div class="pm-head"><h3>Validées, à ajouter au catalogue <span class="pm-count">${b.validated.length + renames().length}</span></h3></div>
         ${b.validated.length || renames().length ? `
-            <ul class="pm-valid">${b.validated.map(p => { const r = review.products[p.id]; const n = (r.toys || []).filter(t => t.include).length;
-                return `<li>${r.mode === 'existing' ? 'Ajout à' : 'Nouvelle série'} <strong>${esc(r.serie)}</strong> · ${n} figurine(s) · préfixe ${esc(r.prefix)} <button type="button" class="pm-link" data-act="reset" data-id="${esc(p.id)}">annuler</button></li>`; }).join('')}
+            <ul class="pm-valid">${b.validated.map(p => { const r = review.products[p.id]; const n = keptToys(r).length; const { lines, badge } = linesOf(r);
+                return `<li>${r.mode === 'existing' ? 'Ajout à' : 'Nouvelle série'} <strong>${esc(r.serie)}</strong> · ${n} figurine(s) · préfixe ${esc(r.prefix)} <button type="button" class="pm-link" data-act="reset" data-id="${esc(p.id)}">annuler</button>
+                    <div class="pm-lines">
+                        <div class="pm-actions"><button type="button" class="btn-calc" data-act="copy" data-id="${esc(p.id)}">📋 Copier les lignes (${lines.length})</button>
+                            <span class="pm-hint">Photos à envoyer dans <code>image/</code> : ${keptToys(r).map(t => `<code>${esc(t.id)}.webp</code>`).join(', ')}</span></div>
+                        <pre>${esc(lines.join('\n'))}</pre>
+                        ${badge ? `<p class="pm-hint">Nouvelle série : icône de son badge (facultatif, sinon 🏁), à coller dans <code>seriesBadges</code> en bas de data.js en changeant l'emoji :</p>
+                            <div class="pm-actions"><button type="button" class="pm-btn" data-act="copy-badge" data-id="${esc(p.id)}">Copier la ligne du badge</button></div><pre>${esc(badge)}</pre>` : ''}
+                    </div></li>`; }).join('')}
             ${renames().map(n => `<li>Corriger le nom <strong>${esc(n.ours)}</strong> → <strong>${esc(n.theirs)}</strong> (${esc(n.hrnId)})</li>`).join('')}</ul>
-            <div class="pm-actions"><button type="button" class="btn-calc" data-act="export">Télécharger le fichier pour le catalogue</button>
-                <button type="button" class="pm-btn" data-act="added">Marquer comme ajoutées</button></div>
-            <p class="pm-hint">Ensuite, sur l'ordinateur : <code>node tools/popmart-apply.mjs chemin/du/fichier.json</code> (ou demande à Claude). Les photos du site restent à faire : celles de POP MART ont un décor et leur appartiennent.</p>`
+            <p class="pm-hint"><strong>Pour ajouter :</strong> sur GitHub, ouvre <code>data.js</code> → ✏️, colle les lignes <strong>juste au-dessus du repère « ↑ COLLE ICI »</strong>, puis « Commit changes ». Envoie aussi les photos dans <code>image/</code> (WebP 500 × 500, fond transparent ; celles de POP MART ont un décor et leur appartiennent).
+                Le robot « Catalogue » vérifie le fichier, crée les pages et met le site à jour. À la prochaine ouverture de l'admin, la série passe toute seule en « ajoutée ».</p>
+            <div class="pm-actions"><button type="button" class="pm-btn" data-act="export">Télécharger le fichier pour le catalogue</button>
+                <button type="button" class="pm-link" data-act="added">tout marquer comme ajouté</button></div>`
             : '<p class="pm-empty">Rien en attente.</p>'}
 
         <details class="pm-done"><summary>Déjà au catalogue ou ignorés (${b.done.length}) · différences tranchées (${b.namesDone.length})</summary>
@@ -197,6 +242,7 @@ function formAdd(p) {
             <td><input type="text" data-f="name" value="${esc(t.name)}" maxlength="80" aria-label="Nom">${dup ? '<span class="pm-dup">déjà dans la série</span>' : ''}</td>
             <td><input type="checkbox" data-f="secret"${t.secret ? ' checked' : ''} aria-label="Secrète"></td></tr>`; }).join('')}
         </tbody></table>
+        <label class="pm-check"><input type="checkbox" data-f="toNew"${d.toNew === false ? '' : ' checked'}> Ajouter aux Nouveautés (en haut de la page, dès que les lignes sont dans data.js)</label>
         <div class="pm-actions"><button type="button" class="pm-btn" data-act="addtoy" data-id="${esc(p.id)}">+ figurine</button>
             <button type="button" class="btn-calc" data-act="validate" data-id="${esc(p.id)}">Valider</button>
             <button type="button" class="pm-link" data-act="cancel" data-id="${esc(p.id)}">annuler</button></div>
@@ -249,6 +295,7 @@ function readForm(card) {
     const ex = card.querySelector('[data-f="existing"]'); if (ex) d.existing = ex.value;
     const nn = card.querySelector('[data-f="serie"]'); if (nn) d.newName = nn.value.trim();
     const px = card.querySelector('[data-f="prefix"]'); if (px) d.prefix = px.value.trim().toUpperCase();
+    const tn = card.querySelector('[data-f="toNew"]'); if (tn) d.toNew = tn.checked;
     d.toys = [...card.querySelectorAll('.pm-toyform tbody tr')].map(tr => ({
         name: tr.querySelector('[data-f="name"]').value.trim(),
         secret: tr.querySelector('[data-f="secret"]').checked,
@@ -260,7 +307,7 @@ function readForm(card) {
     const prefix = existing ? seriePrefix(d.existing) : (d.prefix || guessPrefix(d.newName || 'NEW'));
     // Les figurines déjà présentes dans la série choisie ne sont jamais exportées
     const toys = d.toys.map(t => ({ ...t, include: t.include && !(existing && inSerie(serie, t.name)) }));
-    return { mode: d.mode, serie, prefix, toys };
+    return { mode: d.mode, serie, prefix, toys, toNew: d.toNew !== false };
 }
 
 async function onClick(e) {
@@ -284,7 +331,13 @@ async function onClick(e) {
             if (!/^[A-Z0-9]{2,6}$/.test(f.prefix)) { alert('Le préfixe des ID doit faire 2 à 6 lettres ou chiffres.'); b.disabled = false; return; }
             if (!f.toys.some(t => t.include)) { alert(f.mode === 'existing' ? 'Aucune nouvelle figurine à ajouter : elles sont toutes déjà dans cette série. Utilise plutôt « Déjà tout au catalogue ».' : 'Garde au moins une figurine.'); b.disabled = false; return; }
             delete ui.open[id]; delete ui.draft[id];
-            await setProduct(id, { status: 'validated', title: p?.title || '', at: new Date().toISOString(), ...f });
+            const { toNew, ...rest } = f;
+            const r = assignIds({ status: 'validated', title: p?.title || '', at: new Date().toISOString(), ...rest }, id);
+            await setProduct(id, r);
+            if (toNew) {
+                try { await addReleaseSection({ title: r.serie, ids: keptToys(r).map(t => t.id) }); }
+                catch (err) { alert('Validé, mais les Nouveautés n\'ont pas pu être enregistrées : ' + (err.code || err.message)); }
+            }
         } else if (act === 'ignore') {
             await setProduct(id, { status: 'ignored', title: p?.title || '', at: new Date().toISOString() });
         } else if (act === 'reset') {
@@ -294,10 +347,17 @@ async function onClick(e) {
             const key = b.dataset.key;
             if (act === 'name-reset') { delete review.names[key]; await save({ names: { [key]: deleteField() } }); }
             else { review.names[key] = act === 'name-fix' ? 'fix' : 'keep'; await save({ names: { [key]: review.names[key] } }); }
+        } else if (act === 'copy' || act === 'copy-badge') {
+            const { lines, badge } = linesOf(review.products[id]);
+            const text = act === 'copy' ? lines.join('\n') : badge;
+            try { await navigator.clipboard.writeText(text); b.textContent = '✓ Copié'; }
+            catch (err) { const pre = b.closest('.pm-lines').querySelector('pre'); getSelection().selectAllChildren(pre); b.textContent = 'Sélectionné : Ctrl + C'; }
+            setTimeout(() => { b.disabled = false; }, 300);
+            return;
         } else if (act === 'export') {
             exportFile(); b.disabled = false; return;
         } else if (act === 'added') {
-            if (!confirm('As-tu lancé popmart-apply.mjs et publié le catalogue ? Les séries validées passeront en « ajoutées ».')) { b.disabled = false; return; }
+            if (!confirm('Normalement inutile : une série passe toute seule en « ajoutée » quand ses lignes sont dans data.js. Tout marquer comme ajouté quand même ?')) { b.disabled = false; return; }
             const patch = { products: {}, names: {} };
             for (const [pid, r] of Object.entries(review.products)) if (r.status === 'validated') { r.status = 'added'; patch.products[pid] = r; }
             for (const n of renames()) { review.names[n.key] = 'done'; patch.names[n.key] = 'done'; }
@@ -321,7 +381,7 @@ async function onChange(e) {
 // Fichier lu par tools/popmart-apply.mjs
 function exportFile() {
     const products = Object.entries(review.products).filter(([, r]) => r.status === 'validated')
-        .map(([id, r]) => ({ popmartId: id, title: r.title, serie: r.serie, prefix: r.prefix, toys: (r.toys || []).filter(t => t.include).map(t => ({ name: t.name, secret: !!t.secret, photo: t.photo || '' })) }));
+        .map(([id, r]) => ({ popmartId: id, title: r.title, serie: r.serie, prefix: r.prefix, toys: (r.toys || []).filter(t => t.include).map(t => ({ id: t.id || '', name: t.name, secret: !!t.secret, photo: t.photo || '' })) }));
     const data = { source: 'HRNtrack admin · veille POP MART', exportedAt: new Date().toISOString(), products,
         renames: renames().map(n => ({ id: n.hrnId, from: n.ours, to: n.theirs })) };
     const a = document.createElement('a');

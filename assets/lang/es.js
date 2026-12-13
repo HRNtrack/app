@@ -259,7 +259,7 @@ export default {
             method: "Método: cada valor es el precio mediano pagado por los coleccionistas que indicaron un precio, sin valores atípicos, convertido a euros al tipo del BCE. La rareza indica el porcentaje de coleccionistas de HRNtrack que tienen (o buscan) la figura. No se publica ningún dato personal."
         },
         nouveautes: {
-            navAccount: "Mi cuenta", navNew: "Novedades", pageTitle: "Últimos lanzamientos", pageSub: "Las novedades Hirono más recientes.",
+            emptyReleases: "No hay novedades por ahora.", navAccount: "Mi cuenta", navNew: "Novedades", pageTitle: "Últimos lanzamientos", pageSub: "Las novedades Hirono más recientes.",
             btnAdd: "Añadir", btnOwned: "La tengo", btnWish: "Wishlist", btnSave: "Guardar", btnClose: "Cerrar",
             lblStatus: "Estado", optNone: "No la tengo", optOwned: "En mi colección", optWish: "Wishlist",
             lblCondition: "Estado de conservación", condUnknown: "Desconocido", condMint: "Nuevo (mint)", condGood: "Bueno", condFair: "Regular", condDamaged: "Dañado",

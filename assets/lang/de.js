@@ -259,7 +259,7 @@ export default {
             method: "Methode: Jeder Wert ist der Medianpreis, den Sammler mit Preisangabe bezahlt haben, ohne Ausreißer, zum EZB-Kurs in Euro umgerechnet. Die Seltenheit gibt an, wie viel Prozent der HRNtrack-Sammler die Figur besitzen (oder suchen). Es werden keine persönlichen Daten veröffentlicht."
         },
         nouveautes: {
-            navAccount: "Mein Konto", navNew: "Neuheiten", pageTitle: "Neueste Releases", pageSub: "Die neuesten Hirono-Figuren.",
+            emptyReleases: "Im Moment keine Neuheiten.", navAccount: "Mein Konto", navNew: "Neuheiten", pageTitle: "Neueste Releases", pageSub: "Die neuesten Hirono-Figuren.",
             btnAdd: "Hinzufügen", btnOwned: "Habe ich", btnWish: "Wunschliste", btnSave: "Speichern", btnClose: "Schließen",
             lblStatus: "Status", optNone: "Nicht vorhanden", optOwned: "In meiner Sammlung", optWish: "Wunschliste",
             lblCondition: "Zustand", condUnknown: "Unbekannt", condMint: "Neu (mint)", condGood: "Gut", condFair: "Mittel", condDamaged: "Beschädigt",

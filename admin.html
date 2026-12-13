@@ -225,6 +225,26 @@
         .pm-done { margin-top: 26px; font-size: 0.85rem; }
         .pm-done summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
         .pm-table { font-size: 0.8rem; margin-bottom: 12px; }
+        /* Copier les lignes de data.js (veille POP MART) */
+        .pm-valid li { margin-bottom: 6px; }
+        .pm-lines { margin: 6px 0 4px; }
+        .pm-lines pre { font-size: 0.68rem; line-height: 1.5; background: var(--color-sand); color: var(--text-main); padding: 8px 10px; overflow-x: auto; white-space: pre; margin: 6px 0; }
+        .pm-ok { color: var(--color-green); font-weight: 700; }
+        .pm-check { font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        /* Page Nouveautés (assets/admin-releases.js) */
+        .nr-sec { border: 1px solid var(--color-border); background: var(--card-bg); padding: 12px 14px; margin: 0 0 12px; min-width: 0; }
+        .nr-sec legend { font-size: 0.72rem; font-weight: 800; padding: 0 6px; color: var(--text-sub); }
+        .nr-fields { display: grid; grid-template-columns: 1fr 1fr 110px 110px; gap: 8px; }
+        .nr-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 0.72rem; font-weight: 600; color: var(--text-sub); min-width: 0; }
+        .nr-sec input[type="text"], .nr-sec select { font: 0.82rem var(--font-sans); padding: 6px 8px; border: 1px solid var(--color-border); background: var(--surface); color: var(--text-main); width: 100%; box-sizing: border-box; }
+        .nr-chips { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+        .nr-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--color-border); padding: 3px 4px 3px 3px; font-size: 0.75rem; background: var(--surface); }
+        .nr-chip img, .nr-noimg { width: 32px; height: 32px; object-fit: contain; background: var(--color-sand); display: grid; place-items: center; }
+        .nr-pending { border-style: dashed; opacity: 0.8; }
+        .nr-x { background: none; border: 0; cursor: pointer; color: var(--text-sub); font-size: 0.8rem; padding: 2px 4px; }
+        .nr-x:hover { color: var(--color-red); }
+        .nr-add { display: grid; grid-template-columns: 1fr auto 200px; gap: 8px; margin-bottom: 8px; }
+        @media (max-width: 700px) { .nr-fields { grid-template-columns: 1fr 1fr; } .nr-add { grid-template-columns: 1fr auto; } .nr-add select { grid-column: 1 / -1; } }
         .section-label { 
             font-size: 0.75rem; 
             font-weight: 800; 
@@ -852,6 +872,11 @@
             <!-- ================= CATALOGUE : veille POP MART + validation (assets/admin-popmart.js) ================= -->
             <div class="section-label">Veille POP MART <span class="pm-sub" id="pm-status">Chargement…</span></div>
             <div id="pm-root"><p class="pm-empty">Chargement de la veille…</p></div>
+
+            <!-- ================= PAGE NOUVEAUTÉS : sections réglées ici (assets/admin-releases.js) ================= -->
+            <div class="section-label">Page Nouveautés</div>
+            <datalist id="nr-catalog"></datalist>
+            <div id="nr-root"><p class="pm-empty">Chargement…</p></div>
         </section>
     </div>
 
@@ -896,6 +921,7 @@
     <script type="module">
         import { app } from './assets/firebase.js';
         import { initPopmart } from './assets/admin-popmart.js';
+        import { initReleases } from './assets/admin-releases.js';
         import { db as sharedDb } from './assets/db.js';
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, getDocs, getDocsFromCache, getDoc, getDocFromCache, doc, setDoc, writeBatch, query, orderBy, limit, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -1066,6 +1092,7 @@
                 await loadConfig();
                 loadFeedAdmin();
                 initPopmart(db, baseData);
+                initReleases(db, baseData);
                 await quickRender();
                 // Actualisation automatique (option) : tout est recalculé et publié dès l'ouverture
                 runAnalysis(config.autoRefresh === false);

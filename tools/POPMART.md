@@ -50,9 +50,15 @@ Essais sans réseau ni Firestore : `node tools/popmart-sync.mjs --offline tools/
 
 ## Ajouter au catalogue
 
+**Sans ordinateur (le plus simple)**
+1. Admin → Catalogue → série validée → **📋 Copier les lignes** (les ID sont calculés à la validation).
+2. Sur GitHub : `data.js` → ✏️ → coller **juste au-dessus du repère « ↑ COLLE ICI »** → *Commit changes*. Envoyer les photos `image/<ID>.webp` (bouton *Add file → Upload files* dans `image/`).
+3. Le robot **Catalogue** (`.github/workflows/catalogue.yml`) se lance seul : il vérifie data.js (`tools/check-site.mjs`, ajoute une virgule oubliée, remet l'ancienne version si le fichier est cassé), change le `?v=` (`tools/data-version.mjs`), refait les pages figurines / séries et le sitemap, puis publie.
+4. La série passe toute seule en « ajoutée » à la prochaine ouverture de l'admin. Les Nouveautés se règlent dans Admin → Catalogue → **Page Nouveautés** (case « Ajouter aux Nouveautés » cochée à la validation = section ajoutée en haut, visible dès que les lignes sont dans data.js).
+
+**Avec l'ordinateur**
 1. Admin → Catalogue → **Télécharger le fichier pour le catalogue** (`popmart-valides-AAAA-MM-JJ.json`).
-2. `node tools/popmart-apply.mjs popmart-valides-AAAA-MM-JJ.json` affiche ce qui va changer. Ajoute `--write` pour écrire data.js. Les ID sont créés tout seuls (ex. CASA-DRA), et les « fautes chez nous » sont renommées.
-3. Suis la fin de la procédure « Ajouter des figurines » : photos WebP dans `image/`, badge de série, NEW_SECTIONS, `?v=` de data.js, `node tools/build-figures.mjs`, journal, push.
-4. Admin → Catalogue → **Marquer comme ajoutées**.
+2. `node tools/popmart-apply.mjs popmart-valides-AAAA-MM-JJ.json` affiche ce qui va changer. Ajoute `--write` pour écrire data.js (mêmes ID que dans l'admin), et les « fautes chez nous » sont renommées.
+3. Photos WebP dans `image/`, journal, push : le robot fait le reste.
 
 Les photos POP MART servent seulement de référence dans l'admin. Elles ont un décor et appartiennent à POP MART : ne pas les mettre dans `image/`.
