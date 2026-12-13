@@ -36,6 +36,8 @@ jobs:
         run: |
           git config user.name "HRNtrack robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Les scripts écrivent des fins de ligne Windows (CRLF) : Git les remet en LF dans le dépôt, comme sur le PC
+          git config core.autocrlf input
 
       - name: Vérifier data.js et les scripts
         id: check
