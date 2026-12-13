@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  pages: write      # les envois du robot ne relancent pas GitHub Pages : il demande lui-même la mise en ligne
 
 concurrency:
   group: catalogue
@@ -45,6 +46,9 @@ jobs:
 
       - name: data.js faux → remis à la version précédente
         if: failure() && steps.check.outputs.data == 'bad'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           if ! git cat-file -e "$BEFORE:data.js" 2>/dev/null; then echo "::error::Pas de version précédente de data.js à remettre."; exit 1; fi
           git show "$BEFORE:data.js" > "$RUNNER_TEMP/prev-data.js"
@@ -53,6 +57,7 @@ jobs:
           git commit -am "Robot catalogue : data.js remis à la version précédente (la dernière modification contenait une erreur, voir l'onglet Actions)"
           git pull --rebase --quiet origin main
           git push
+          curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/pages/builds"
           echo "::error::data.js contenait une erreur : il a été remis à sa version précédente. Corrige la ligne puis colle-la de nouveau."
           exit 1
 
@@ -69,9 +74,14 @@ jobs:
           fi
 
       - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           git add -A data.js ./*.html figurine serie sitemap.xml
           if git diff --cached --quiet; then echo "Rien à publier."; exit 0; fi
           git commit -m "Robot catalogue : pages des figurines et des séries, sitemap, version de data.js"
           git pull --rebase --quiet origin main
           git push
+          # Mise en ligne (GitHub Pages) de ce que le robot vient d'envoyer
+          curl -sS --fail-with-body -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/pages/builds"
