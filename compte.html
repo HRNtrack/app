@@ -260,6 +260,7 @@
                 <div id="contact-fields"></div>
             </div>
             <button class="btn-action btn-save-profile" onclick="window.saveUserProfile()" data-t="btnSaveProfile">Enregistrer le profil</button>
+            <div id="club-root"></div>
             
             <div style="margin: 30px 0; border-top:1px dashed var(--color-border);"></div>
 
@@ -336,6 +337,7 @@
         import { syncPublicProfile, deletePublicProfile } from './assets/public-profile.js';
         import { NETWORKS, cleanContacts, normalizeHandle } from './assets/socials.js';
         import { auth, setupAuthModal, updateAuthButtons } from './assets/auth.js';
+        import { mountClub } from './assets/support.js';
         import { getAuth, onAuthStateChanged, signOut, updatePassword, updateEmail, deleteUser, EmailAuthProvider, reauthenticateWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, doc, deleteDoc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         
@@ -356,8 +358,13 @@
             updateUIText();
         };
 
+        // Section « Club HRNtrack » (abonnement Ko-fi) : avantages et couleurs, dans la langue du site
+        let clubUid = null;
+        const showClub = () => { if (clubUid) mountClub(document.getElementById('club-root'), clubUid, currentLang); };
+
         window.updateUIText = function() {
             syncLangToggle(currentLang);
+            showClub();
 
             const tr = translations[currentLang];
             document.querySelectorAll('[data-t]').forEach(el => {
@@ -516,6 +523,7 @@
                 
                 updateAuthButtons(true, { onAccountPage: true });
                 loadUserProfile(user.uid);
+                clubUid = user.uid; showClub();
             } else {
                 document.getElementById('main-container').style.setProperty('display', 'none', 'important');
                 document.getElementById('access-denied').style.setProperty('display', 'flex', 'important');

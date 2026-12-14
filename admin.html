@@ -405,6 +405,9 @@
         .opt-add .btn-calc { padding: 9px 18px; }
         .chips { display: flex; flex-wrap: wrap; gap: 8px; }
         .chips:empty::before { content: "Aucun soutien pour l'instant."; color: var(--text-sub); font-size: 0.8rem; }
+        .club-chips:empty::before { content: "Aucun membre du Club pour l'instant."; }
+        .chip.ended { opacity: 0.55; }
+        .chip .chip-more { font-size: 0.7rem; font-weight: 600; width: auto; padding: 0 6px; }
         .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 11px; background: var(--color-gold-light); border: 1px solid var(--color-gold); font-size: 0.8rem; }
         .chip button { background: none; border: 0; cursor: pointer; color: var(--text-sub); font-size: 0.8rem; padding: 2px 5px; }
         .feed-admin { margin-bottom: 30px; }
@@ -554,6 +557,14 @@
                 </div>
                 <datalist id="member-list"></datalist>
                 <div class="chips" id="supporter-chips"></div>
+            </div>
+            <div class="opt-block">
+                <div class="opt-title"><strong>Club HRNtrack 💛</strong> (abonnement mensuel Ko-fi) : badge « 💛 Club », cadre doré sur la page de partage et couleurs exclusives, jusqu'à la date indiquée. Quand Ko-fi t'annonce un paiement, ajoute le membre ou clique « +1 mois ». Les avantages s'arrêtent seuls à la date de fin.</div>
+                <div class="opt-fields">
+                    <label>Pseudo du membre<input type="text" id="club-input" list="member-list" autocomplete="off" placeholder="Commence à taper un pseudo…"></label>
+                    <div class="opt-add"><button type="button" class="btn-calc" id="club-add">Ajouter (1 mois)</button></div>
+                </div>
+                <div class="chips club-chips" id="club-chips"></div>
             </div>
             <div class="opt-foot"><button type="submit" class="btn-calc">Enregistrer les options</button><span id="options-msg" role="status" aria-live="polite"></span></div>
         </form>
@@ -957,19 +968,61 @@
         //   goal        : objectif du mois { on, target (€), fr, en } (assets/support.js : accueil, Donateurs, carte)
         //   kofiMoments : carte « un café ? » aux paliers sur la Collection
         //   supporters  : identifiants des membres qui ont le badge « ☕ Soutien »
+        //   club        : [{ uid, until: 'AAAA-MM-JJ' }] membres du Club HRNtrack (assets/support.js), avantages jusqu'à until inclus
         // ================================================================
         const CONFIG_DEFAULT = { autoRefresh: true, showCounter: true, banner: { on: false, fr: '', en: '', link: '' },
-            goal: { on: false, target: 20, fr: '', en: '' }, kofiMoments: true, supporters: [] };
+            goal: { on: false, target: 20, fr: '', en: '' }, kofiMoments: true, supporters: [], club: [] };
         // Membres connus (pseudo ↔ identifiant) pour choisir les soutiens : rempli à chaque analyse
         let members = [];
         let supporters = [];
+        let club = [];
         function setMembers(users) {
             members = users.map(u => ({ uid: u.id, pseudo: String((u.data.profile && u.data.profile.pseudo) || '').trim() }));
             const seen = new Set();
             document.getElementById('member-list').innerHTML = members.filter(m => m.pseudo && !seen.has(m.pseudo.toLowerCase()) && seen.add(m.pseudo.toLowerCase()))
                 .map(m => `<option value="${esc(m.pseudo)}"></option>`).join('');
             renderSupporters();
+            renderClub();
         }
+        // ---- Club : dates au format AAAA-MM-JJ (heure locale)
+        const isoDay = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        function plusMonth(from) {
+            const today = isoDay(new Date());
+            const base = new Date((from && from > today ? from : today) + 'T12:00:00');
+            const day = base.getDate();
+            base.setMonth(base.getMonth() + 1);
+            if (base.getDate() !== day) base.setDate(0);   // 31 janvier → 28/29 février
+            return isoDay(base);
+        }
+        function renderClub() {
+            const name = (uid) => (members.find(m => m.uid === uid) || {}).pseudo || uid.slice(0, 8) + '…';
+            const today = isoDay(new Date());
+            const fr = (d) => d.split('-').reverse().join('/');
+            document.getElementById('club-chips').innerHTML = [...club].sort((a, b) => b.until.localeCompare(a.until)).map(c => {
+                const ended = c.until < today;
+                return `<span class="chip${ended ? ' ended' : ''}">💛 ${esc(name(c.uid))} · ${ended ? 'terminé le' : 'jusqu\'au'} ${fr(c.until)}<button type="button" class="chip-more" data-club-more="${esc(c.uid)}" title="Prolonger d'un mois">+1 mois</button><button type="button" data-club-del="${esc(c.uid)}" aria-label="Retirer ${esc(name(c.uid))}">✕</button></span>`;
+            }).join('');
+        }
+        document.getElementById('club-chips').addEventListener('click', (e) => {
+            const more = e.target.closest('[data-club-more]'), del = e.target.closest('[data-club-del]');
+            if (more) { const c = club.find(x => x.uid === more.dataset.clubMore); if (c) c.until = plusMonth(c.until); }
+            else if (del) club = club.filter(x => x.uid !== del.dataset.clubDel);
+            else return;
+            renderClub();
+            optMsg('Pense à enregistrer les options.', 'var(--text-sub)');
+        });
+        document.getElementById('club-add').addEventListener('click', () => {
+            const input = document.getElementById('club-input'), v = input.value.trim();
+            if (!v) return;
+            const found = members.filter(m => m.pseudo.toLowerCase() === v.toLowerCase() || m.uid === v);
+            if (!found.length) { optMsg('Aucun membre avec ce pseudo (les pseudos viennent des profils).', 'var(--color-red)'); return; }
+            if (found.length > 1) { optMsg(`${found.length} membres ont ce pseudo : colle plutôt l'identifiant (lien de sa collection publique, après uid=).`, 'var(--color-red)'); return; }
+            const c = club.find(x => x.uid === found[0].uid);
+            if (c) c.until = plusMonth(c.until); else club.push({ uid: found[0].uid, until: plusMonth('') });
+            input.value = '';
+            renderClub();
+            optMsg('Ajouté au Club. Pense à enregistrer les options.', 'var(--text-sub)');
+        });
         function renderSupporters() {
             const name = (uid) => (members.find(m => m.uid === uid) || {}).pseudo || uid.slice(0, 8) + '…';
             document.getElementById('supporter-chips').innerHTML = supporters.map(uid =>
@@ -1012,6 +1065,8 @@
             f.kofiMoments.checked = config.kofiMoments !== false;
             supporters = Array.isArray(config.supporters) ? [...config.supporters] : [];
             renderSupporters();
+            club = Array.isArray(config.club) ? config.club.filter(c => c && typeof c.uid === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.until || '')).map(c => ({ uid: c.uid, until: c.until })) : [];
+            renderClub();
         }
         document.getElementById('options-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1025,6 +1080,7 @@
                 banner: { on: f.bannerOn.checked, fr: f.bannerFr.value.trim(), en: f.bannerEn.value.trim(), link },
                 goal: { on: f.goalOn.checked, target: target > 0 ? target : 20, fr: f.goalFr.value.trim(), en: f.goalEn.value.trim() },
                 kofiMoments: f.kofiMoments.checked, supporters: [...supporters],
+                club: club.map(c => ({ uid: c.uid, until: c.until })),
                 updatedAt: new Date().toISOString() };
             try {
                 await setDoc(doc(db, 'market_prices', 'site_config'), config);

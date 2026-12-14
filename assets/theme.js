@@ -6,6 +6,13 @@
     // affichent tout de suite le bon cadre (contenu ou « Accès restreint ») sans attendre Firebase.
     try { document.documentElement.dataset.auth = localStorage.getItem('HRN_AUTH') === '1' ? 'in' : 'out'; } catch (e) { /* stockage indisponible */ }
 
+    // Couleurs du Club HRNtrack (choisies dans Mon compte, assets/support.js) : appliquées jusqu'à la date de fin du Club.
+    try {
+        var acc = JSON.parse(localStorage.getItem('HRN_ACCENT') || 'null');
+        var d = new Date(), day = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        if (acc && /^(sakura|ocean|lavande)$/.test(acc.a) && typeof acc.until === 'string' && acc.until >= day) document.documentElement.dataset.accent = acc.a;
+    } catch (e) { /* stockage indisponible */ }
+
     var KEY = 'HRN_THEME';
     var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 

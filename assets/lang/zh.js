@@ -398,7 +398,13 @@ export default {
             body: "HRNtrack 免费、无广告，由一个人维护。如果这个网站对你有帮助，请我喝杯咖啡，帮助它继续运行。",
             cta: "☕ 请我喝咖啡", later: "以后再说", close: "关闭",
             goalOf: "{m}目标", goalReached: "目标已达成，谢谢！💛",
-            badge: "☕ 支持者", badgeTitle: "在 Ko-fi 上支持 HRNtrack"
+            badge: "☕ 支持者", badgeTitle: "在 Ko-fi 上支持 HRNtrack",
+            clubBadge: "💛 会员", clubBadgeTitle: "HRNtrack 俱乐部会员", clubTitle: "💛 HRNtrack 俱乐部",
+            clubPitch: "在 Ko-fi 上每月小额订阅，让网站保持免费、无广告。作为感谢：",
+            clubPerks: ["你的公开收藏和交换板上显示 💛 会员徽章", "分享页面上的金色边框", "网站专属配色"],
+            clubJoin: "在 Ko-fi 加入俱乐部", clubJoinHint: "请在 Ko-fi 留言中写上你的 HRNtrack 昵称：福利将在 48 小时内开通。",
+            clubMember: "谢谢！你的俱乐部会员有效期至 {d}。", clubColors: "网站配色（仅限本设备）",
+            accents: { none: "经典", sakura: "樱花", ocean: "海洋", lavande: "薰衣草" }
         },
         feed: {
             verbOwned: "加入了收藏", verbWish: "正在寻找", tagOwned: "✓ 收藏", tagWish: "♥ 心愿单",

@@ -398,7 +398,13 @@ export default {
             body: "HRNtrack es gratuito, sin anuncios y lo mantiene una sola persona. Si el sitio te ayuda, un café ayuda a mantenerlo en línea.",
             cta: "☕ Invítame a un café", later: "Más tarde", close: "Cerrar",
             goalOf: "Objetivo de {m}", goalReached: "¡Objetivo alcanzado, gracias! 💛",
-            badge: "☕ Apoyo", badgeTitle: "Apoya a HRNtrack en Ko-fi"
+            badge: "☕ Apoyo", badgeTitle: "Apoya a HRNtrack en Ko-fi",
+            clubBadge: "💛 Club", clubBadgeTitle: "Miembro del Club HRNtrack", clubTitle: "💛 Club HRNtrack",
+            clubPitch: "Una pequeña suscripción mensual en Ko-fi para que el sitio siga siendo gratuito y sin anuncios. Como agradecimiento:",
+            clubPerks: ["la insignia 💛 Club en tu colección pública y en el tablón de intercambios", "un marco dorado en tu página para compartir", "colores exclusivos para el sitio"],
+            clubJoin: "Unirse al Club en Ko-fi", clubJoinHint: "Escribe tu apodo de HRNtrack en el mensaje de Ko-fi: tus ventajas llegan en 48 h.",
+            clubMember: "¡Gracias! Eres miembro del Club hasta el {d}.", clubColors: "Colores del sitio (en este dispositivo)",
+            accents: { none: "Clásico", sakura: "Sakura", ocean: "Océano", lavande: "Lavanda" }
         },
         feed: {
             verbOwned: "añadió a su colección", verbWish: "busca", tagOwned: "✓ Colección", tagWish: "♥ Wishlist",

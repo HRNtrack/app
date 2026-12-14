@@ -4,6 +4,9 @@
 //    elle se ferme d'un clic, n'apparaît qu'une fois par palier et au plus une fois tous les 14 jours.
 //  • monthGoal() / goalHtml() : objectif du mois (réglé dans l'admin, total = dons du mois saisis sur la page Donateurs).
 //  • isSupporter(uid) / supporterBadge() : badge « ☕ Soutien » des donateurs (liste réglée dans l'admin).
+//  • Club HRNtrack (abonnement mensuel Ko-fi) : clubUntil / isClub, badge « 💛 Club », cadre doré sur la page
+//    de partage, couleurs exclusives (assets/theme.js les applique) et la section « Club » de Mon compte (mountClub).
+//    Liste réglée dans l'admin : site_config.club = [{ uid, until: 'AAAA-MM-JJ' }] (avantages coupés après cette date).
 // Réglages : market_prices/site_config, lus par assets/site.js (window.hrnSiteConfig).
 // Textes : français et anglais ici, autres langues dans assets/lang/*.js → modules.support.
 
@@ -16,14 +19,32 @@ const TEXT = {
         body: 'HRNtrack est gratuit, sans pub, et tenu par une seule personne. Si le site t\'aide, un café aide à le garder en ligne.',
         cta: '☕ Offrir un café', later: 'Plus tard', close: 'Fermer',
         goalOf: 'Objectif de {m}', goalReached: 'Objectif atteint, merci ! 💛',
-        badge: '☕ Soutien', badgeTitle: 'Soutient HRNtrack sur Ko-fi'
+        badge: '☕ Soutien', badgeTitle: 'Soutient HRNtrack sur Ko-fi',
+        clubBadge: '💛 Club', clubBadgeTitle: 'Membre du Club HRNtrack',
+        clubTitle: '💛 Club HRNtrack',
+        clubPitch: 'Un petit abonnement mensuel sur Ko-fi pour garder le site gratuit et sans pub. En remerciement :',
+        clubPerks: ['le badge 💛 Club sur ta collection publique et dans la bourse aux échanges', 'un cadre doré sur ta page de partage', 'des couleurs exclusives pour le site'],
+        clubJoin: 'Rejoindre le Club sur Ko-fi',
+        clubJoinHint: 'Écris ton pseudo HRNtrack dans le message Ko-fi : tes avantages arrivent sous 48 h.',
+        clubMember: 'Merci ! Tu es membre du Club jusqu\'au {d}.',
+        clubColors: 'Couleurs du site (sur cet appareil)',
+        accents: { none: 'Classique', sakura: 'Sakura', ocean: 'Océan', lavande: 'Lavande' }
     },
     en: {
         seriesDone: '🎉 “{s}” series complete!', countDone: '🎉 {n} figures in your collection!',
         body: 'HRNtrack is free, ad-free and run by one person. If the site helps you, a coffee helps keep it online.',
         cta: '☕ Buy me a coffee', later: 'Later', close: 'Close',
         goalOf: '{m} goal', goalReached: 'Goal reached, thank you! 💛',
-        badge: '☕ Supporter', badgeTitle: 'Supports HRNtrack on Ko-fi'
+        badge: '☕ Supporter', badgeTitle: 'Supports HRNtrack on Ko-fi',
+        clubBadge: '💛 Club', clubBadgeTitle: 'HRNtrack Club member',
+        clubTitle: '💛 HRNtrack Club',
+        clubPitch: 'A small monthly membership on Ko-fi to keep the site free and ad-free. As a thank-you:',
+        clubPerks: ['the 💛 Club badge on your public collection and in the trading board', 'a golden frame on your share page', 'exclusive colours for the site'],
+        clubJoin: 'Join the Club on Ko-fi',
+        clubJoinHint: 'Write your HRNtrack nickname in the Ko-fi message: your perks arrive within 48 h.',
+        clubMember: 'Thank you! You are a Club member until {d}.',
+        clubColors: 'Site colours (on this device)',
+        accents: { none: 'Classic', sakura: 'Sakura', ocean: 'Ocean', lavande: 'Lavender' }
     }
 };
 const LOCALES = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', de: 'de-DE', zh: 'zh-CN' };
@@ -41,14 +62,87 @@ export function siteConfig() {
 }
 
 // ---------------------------------------------------------------- badge « Soutien »
+// Les membres du Club comptent aussi comme soutiens (pas de carte « un café ? » pour eux).
 export async function isSupporter(uid) {
     if (!uid) return false;
     const c = await siteConfig();
-    return Array.isArray(c.supporters) && c.supporters.includes(uid);
+    return (Array.isArray(c.supporters) && c.supporters.includes(uid)) || !!clubUntil(c, uid);
 }
-export function supporterBadge(l = lang()) {
+export function supporterBadge(l = lang(), club = false) {
     const t = supportText(l);
-    return `<span class="supporter-badge" title="${esc(t.badgeTitle)}">${esc(t.badge)}</span>`;
+    return club
+        ? `<span class="supporter-badge club" title="${esc(t.clubBadgeTitle)}">${esc(t.clubBadge)}</span>`
+        : `<span class="supporter-badge" title="${esc(t.badgeTitle)}">${esc(t.badge)}</span>`;
+}
+
+// ---------------------------------------------------------------- Club HRNtrack
+export const ACCENTS = ['none', 'sakura', 'ocean', 'lavande'];
+const ACCENT_KEY = 'HRN_ACCENT';
+const today = (now = new Date()) => new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+/** Date de fin ('AAAA-MM-JJ') si le membre est au Club aujourd'hui, sinon ''. Fonction pure (testée). */
+export function clubUntil(config, uid, now = new Date()) {
+    if (!uid || !config || !Array.isArray(config.club)) return '';
+    const d = today(now);
+    const e = config.club.find(x => x && x.uid === uid && typeof x.until === 'string' && x.until >= d);
+    return e ? e.until : '';
+}
+export async function isClub(uid) { return !!clubUntil(await siteConfig(), uid); }
+/** Statut de chaque membre pour une liste (bourse aux échanges) : Map uid → 'club' | 'supporter'. */
+export async function supportLevels() {
+    const c = await siteConfig(), m = new Map();
+    for (const uid of Array.isArray(c.supporters) ? c.supporters : []) m.set(uid, 'supporter');
+    for (const e of Array.isArray(c.club) ? c.club : []) if (e && clubUntil(c, e.uid)) m.set(e.uid, 'club');
+    return m;
+}
+// Couleurs : mémorisées sur l'appareil avec la date de fin du Club ; assets/theme.js les applique avant l'affichage.
+function storeAccent(accent, uid, until) {
+    try {
+        if (!accent || accent === 'none' || !until) localStorage.removeItem(ACCENT_KEY);
+        else localStorage.setItem(ACCENT_KEY, JSON.stringify({ a: accent, uid, until }));
+    } catch (e) { /* stockage indisponible */ }
+    if (accent && accent !== 'none' && until) document.documentElement.dataset.accent = accent;
+    else delete document.documentElement.dataset.accent;
+}
+function storedAccent() {
+    try { return JSON.parse(localStorage.getItem(ACCENT_KEY) || 'null') || {}; } catch (e) { return {}; }
+}
+
+/** Section « Club » de Mon compte : avantages + couleurs pour les membres, présentation discrète sinon. */
+export async function mountClub(el, uid, l = lang()) {
+    if (!el || !uid) return;
+    const t = supportText(l);
+    const until = clubUntil(await siteConfig(), uid);
+    const mine = storedAccent();
+    if (!until) {
+        // Plus (ou pas) membre : les couleurs du Club de cet appareil sont retirées
+        if (mine.a) storeAccent('none');
+        el.innerHTML = `<div class="club-box">
+            <p class="club-title">${esc(t.clubTitle)}</p>
+            <p class="club-text">${esc(t.clubPitch)}</p>
+            <ul class="club-perks">${t.clubPerks.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+            <a class="club-join" href="${KOFI_URL}/tiers" target="_blank" rel="noopener">${esc(t.clubJoin)}</a>
+            <p class="club-hint">${esc(t.clubJoinHint)}</p>
+        </div>`;
+        return;
+    }
+    const date = new Intl.DateTimeFormat(LOCALES[l] || 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(until + 'T12:00:00'));
+    const current = mine.uid === uid && ACCENTS.includes(mine.a) ? mine.a : 'none';
+    if (current !== 'none') storeAccent(current, uid, until);   // date de fin tenue à jour
+    el.innerHTML = `<div class="club-box member">
+        <p class="club-title">${esc(t.clubTitle)} ${supporterBadge(l, true)}</p>
+        <p class="club-text">${esc(fill(t.clubMember, { d: date }))}</p>
+        <p class="club-label" id="club-colors-label">${esc(t.clubColors)}</p>
+        <div class="club-accents" role="radiogroup" aria-labelledby="club-colors-label">
+            ${ACCENTS.map(a => `<button type="button" role="radio" class="club-accent" data-accent-pick="${a}" aria-checked="${a === current}">
+                <span class="club-swatch" data-swatch="${a}" aria-hidden="true"></span>${esc((t.accents || {})[a] || a)}</button>`).join('')}
+        </div>
+    </div>`;
+    el.querySelector('.club-accents').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-accent-pick]');
+        if (!b) return;
+        storeAccent(b.dataset.accentPick, uid, until);
+        el.querySelectorAll('[data-accent-pick]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    });
 }
 
 // ---------------------------------------------------------------- objectif du mois

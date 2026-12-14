@@ -444,6 +444,36 @@ dialog.gsearch { background: rgba(26, 26, 26, 0.6); backdrop-filter: blur(3px); 
     letter-spacing: 0.04em; background: var(--color-gold-light); color: var(--text-main); border: 1px solid var(--color-gold);
     white-space: nowrap; vertical-align: middle; }
 .hero-name + .supporter-badge { margin-top: 8px; }
+.supporter-badge.club { background: linear-gradient(135deg, #FBEFC8, #F3D98B); color: #4A3A12; border-color: #C9A440; }
+
+/* --- CLUB HRNtrack : couleurs exclusives (assets/theme.js pose data-accent sur <html>) ---
+   Sélecteur :root[data-accent] plus précis que les :root des pages : il l'emporte toujours. */
+:root[data-accent="sakura"]  { --color-green: #C2577A; --color-green-dark: #A3405F; --color-gold: #E0A3B6; --color-gold-light: #FBEFF3; }
+:root[data-accent="ocean"]   { --color-green: #3D7EA6; --color-green-dark: #2C6487; --color-gold: #8FB8D0; --color-gold-light: #EEF5F9; }
+:root[data-accent="lavande"] { --color-green: #7E65B0; --color-green-dark: #634C94; --color-gold: #B9A7DA; --color-gold-light: #F3EFFA; }
+:root[data-theme="dark"][data-accent="sakura"]  { --color-green: #D77B98; --color-green-dark: #C2577A; --color-gold-light: #2E2025; }
+:root[data-theme="dark"][data-accent="ocean"]   { --color-green: #5E9CC2; --color-green-dark: #3D7EA6; --color-gold-light: #1C2830; }
+:root[data-theme="dark"][data-accent="lavande"] { --color-green: #9B85CC; --color-green-dark: #7E65B0; --color-gold-light: #26212F; }
+
+/* Section « Club » de Mon compte (assets/support.js → mountClub) */
+.club-box { margin: 26px 0 6px; padding: 18px 20px; border: 1px solid var(--color-border); background: var(--color-gold-light); }
+.club-box.member { border-color: var(--color-gold); }
+.club-title { margin: 0 0 6px; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.club-text { margin: 0 0 8px; font-size: 0.85rem; color: var(--text-sub); }
+.club-perks { margin: 0 0 12px; padding-left: 18px; font-size: 0.82rem; color: var(--text-sub); }
+.club-join { display: inline-block; padding: 8px 14px; font-size: 0.82rem; font-weight: 600; color: var(--text-main);
+    border: 1px solid var(--color-gold); background: var(--surface); text-decoration: none; }
+.club-join:hover { border-color: var(--color-dark); }
+.club-hint { margin: 8px 0 0; font-size: 0.75rem; color: var(--text-sub); }
+.club-label { margin: 12px 0 8px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-sub); }
+.club-accents { display: flex; flex-wrap: wrap; gap: 8px; }
+.club-accent { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; font: inherit; font-size: 0.82rem; cursor: pointer;
+    background: var(--surface); color: var(--text-main); border: 1px solid var(--color-border); }
+.club-accent[aria-checked="true"] { border-color: var(--color-dark); box-shadow: inset 0 0 0 1px var(--color-dark); font-weight: 600; }
+.club-swatch { width: 16px; height: 16px; border-radius: 50%; background: #6A8C47; }
+.club-swatch[data-swatch="sakura"] { background: #C2577A; }
+.club-swatch[data-swatch="ocean"] { background: #3D7EA6; }
+.club-swatch[data-swatch="lavande"] { background: #7E65B0; }
 /* Annonces fermables (assets/auth.js) : l'attribut hidden l'emporte sur display: flex des pages */
 [data-dismiss-id][hidden] { display: none !important; }
 

@@ -387,7 +387,7 @@
             const msg = document.createElement(b.link ? 'a' : 'span');
             msg.className = 'site-banner-text';
             msg.textContent = text;
-            if (b.link && /^(https:\/\/|[\w-]+\.html)/.test(b.link)) { msg.href = (/^https:/.test(b.link) ? '' : '/') + b.link; msg.textContent = text + ' →'; }
+            if (b.link && /^(https:\/\/|[\w-]+\.html)/.test(b.link)) { msg.href = (/^https:/.test(b.link) ? '' : '/') + b.link; msg.textContent = text.replace(/\s*(→|->)\s*$/, '') + ' →'; }   // une seule flèche, même si le texte en finit déjà par une
             const close = document.createElement('button');
             close.type = 'button'; close.className = 'site-banner-close'; close.textContent = '✕';
             close.setAttribute('aria-label', st('close'));
